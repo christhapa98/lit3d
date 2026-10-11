@@ -1,0 +1,134 @@
+{
+  "Navbar": {
+    "brand": "next-starter",
+    "versionBadge": "v16.3 Next.js",
+    "features": "Características",
+    "techStack": "Stack Tecnológico",
+    "formDemo": "Demo Formularios y Zod",
+    "architecture": "Arquitectura",
+    "quickstart": "Inicio Rápido",
+    "githubStars": "★ Destacar",
+    "deploy": "Desplegar",
+    "dashboard": "Panel",
+    "login": "Acceder"
+  },
+  "Hero": {
+    "eyebrow": "Kit de Inicio de Producción Next.js 16",
+    "subEyebrow": "Turbopack y Tailwind v4",
+    "title": "El modelo de ingeniería para aplicaciones web modernas.",
+    "description": "Preconfigurado con Next.js 16 App Router, React 19, Tailwind CSS v4, Base UI / Shadcn y validación estricta con Zod. Diseñado para velocidad, pureza estructural y compilaciones instantáneas.",
+    "deployButton": "Iniciar Proyecto",
+    "formDemoButton": "Demo de Formularios",
+    "quickScaffold": "Creación Rápida",
+    "copySuccess": "Copiado al portapapeles"
+  },
+  "TechStack": {
+    "eyebrow": "STACK DE PRODUCCIÓN SELECCIONADO",
+    "title": "Herramientas de primer nivel. Cero relleno.",
+    "description": "Cada componente ha sido evaluado para máximo rendimiento, ergonomía de desarrollo y fiabilidad en producción."
+  },
+  "DesignCatalog": {
+    "eyebrow": "COLECCIÓN GETDESIGN.MD",
+    "title": "Elige entre más de 20 sistemas de diseño del mundo real.",
+    "description": "Desarrollado por getdesign.md. Selecciona tu estética de diseño preferida directamente durante la creación con el CLI o explora los tokens a continuación. Cada arquetipo incluye tipografía completa, paletas de colores OKLCH calibradas y degradados ambientales.",
+    "searchPlaceholder": "Buscar diseños por palabra clave (ej. Linear, Claude, Dark, Neon, Supabase)...",
+    "allTab": "Todos los diseños",
+    "aiTab": "IA y LLM",
+    "devToolsTab": "Herramientas Dev",
+    "cloudTab": "Nube e Infra",
+    "archetypesTab": "Arquetipos Estéticos",
+    "copyCommand": "Copiar comando CLI",
+    "copied": "¡Copiado!",
+    "emptyResults": "Ningún sistema de diseño coincide con tu búsqueda."
+  },
+  "Features": {
+    "eyebrow": "CAPACIDADES PRINCIPALES",
+    "title": "Construido con precisión quirúrgica.",
+    "description": "Diseñado según los principios Geist: minimalismo riguroso, bordes finos de 1px y jerarquía tipográfica."
+  },
+  "FormDemo": {
+    "badge": "DEMO INTERACTIVA EN VIVO",
+    "title": "Sandbox Zod + React Hook Form",
+    "description": "Validación en tiempo de ejecución sin fricción. Pruebe restricciones de esquema en vivo, reflejo de errores instantáneo y cero re-renderizados."
+  },
+  "Architecture": {
+    "eyebrow": "ORGANIZACIÓN DEL CÓDIGO",
+    "title": "Arquitectura para escalar.",
+    "description": "Separación clara de responsabilidades con módulos de dominio, infraestructura central y capas de validación seguras."
+  },
+  "CtaBand": {
+    "eyebrow": "COMENZAR",
+    "title": "¿Listo para lanzar tu próxima aplicación web?",
+    "description": "Ahorra días de configuración. Clona esta plantilla o usa el CLI y comienza a desarrollar con arquitectura de nivel de producción de inmediato.",
+    "deployButton": "Comenzar",
+    "githubButton": "Destacar en GitHub"
+  },
+  "Footer": {
+    "description": "Diseñado con el sistema de diseño Geist — estética minimalista de tinta oscura sobre lienzo claro, líneas sutiles y tipografía cuidada.",
+    "status": "Todos los Sistemas Operativos • Turbopack v16.3",
+    "copyright": "Plantilla de inicio de Next.js. Código abierto bajo licencia MIT."
+  },
+  "LocaleSwitcher": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch",
+    "ja": "日本語"
+  },
+  "ErrorPage": {
+    "title": "Algo salió mal",
+    "description": "Ocurrió un error inesperado durante la ejecución de la página. Puede intentar recargar el componente o volver al inicio.",
+    "retryButton": "Reintentar",
+    "homeButton": "Volver al Inicio"
+  },
+  "NotFoundPage": {
+    "title": "Página no encontrada",
+    "description": "No se pudo encontrar el recurso solicitado. Es posible que haya sido movido o eliminado.",
+    "homeButton": "Volver al Inicio"
+  },
+  "Dashboard": {
+    "overviewBadge": "RESUMEN DEL ESPACIO",
+    "title": "Centro de Recursos y Servicios",
+    "description": "Servicios perimetrales en tiempo real, canales de despliegue y cargas activas.",
+    "refreshButton": "Actualizar",
+    "logoutButton": "Cerrar Sesión",
+    "newProjectButton": "Nuevo Proyecto",
+    "Metrics": {
+      "totalProjects": "Proyectos Totales",
+      "activeDeployments": "Servicios Activos",
+      "bandwidth": "Ancho de Banda",
+      "uptime": "Disponibilidad"
+    },
+    "Table": {
+      "searchPlaceholder": "Buscar proyectos por nombre o descripción...",
+      "nameColumn": "Nombre del Proyecto",
+      "statusColumn": "Estado",
+      "tierColumn": "Nivel",
+      "requestsColumn": "Peticiones (30d)",
+      "actionsColumn": "Acciones",
+      "noProjects": "Ningún proyecto coincide con sus criterios de búsqueda."
+    },
+    "CreateDialog": {
+      "title": "Crear Nuevo Proyecto",
+      "description": "Configure las especificaciones y el nivel de su nuevo servicio.",
+      "nameLabel": "Identificador (Slug)",
+      "descriptionLabel": "Descripción (opcional)",
+      "descriptionPlaceholder": "Breve resumen del propósito del proyecto...",
+      "cancelButton": "Cancelar",
+      "submitButton": "Crear Proyecto",
+      "creatingButton": "Creando..."
+    }
+  },
+  "Auth": {
+    "title": "Iniciar Sesión",
+    "description": "Ingrese sus credenciales para acceder al panel de control.",
+    "orContinueWith": "O continuar con",
+    "emailLabel": "Correo electrónico",
+    "passwordLabel": "Contraseña",
+    "forgotPassword": "¿Olvidó su contraseña?",
+    "rememberMe": "Recordar este dispositivo por 30 días",
+    "signInButton": "Acceder al Panel",
+    "signingIn": "Accediendo..."
+  }
+}

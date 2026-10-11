@@ -1,0 +1,134 @@
+{
+  "Navbar": {
+    "brand": "next-starter",
+    "versionBadge": "v16.3 Next.js",
+    "features": "Funktionen",
+    "techStack": "Tech-Stack",
+    "formDemo": "Formular & Zod Demo",
+    "architecture": "Architektur",
+    "quickstart": "Schnellstart",
+    "githubStars": "★ Stern",
+    "deploy": "Bereitstellen",
+    "dashboard": "Dashboard",
+    "login": "Anmelden"
+  },
+  "Hero": {
+    "eyebrow": "Next.js 16 Produktions-Starter-Kit",
+    "subEyebrow": "Turbopack & Tailwind v4",
+    "title": "Der Konstruktionsplan für moderne Webanwendungen.",
+    "description": "Vorkonfiguriert mit Next.js 16 App Router, React 19, Tailwind CSS v4, Base UI / Shadcn und strenger Zod-Validierung. Entwickelt für maximale Entwicklergeschwindigkeit und zuverlässige Builds.",
+    "deployButton": "Projekt starten",
+    "formDemoButton": "Interaktive Formular-Demo",
+    "quickScaffold": "Schnellgerüst",
+    "copySuccess": "In die Zwischenablage kopiert"
+  },
+  "TechStack": {
+    "eyebrow": "KURATIERTER PRODUKTIONS-STACK",
+    "title": "Erstklassige Werkzeuge. Null Ballast.",
+    "description": "Jede Schicht wurde auf Benchmark-Leistung, Entwicklerergonomie und Produktionszuverlässigkeit geprüft."
+  },
+  "DesignCatalog": {
+    "eyebrow": "GETDESIGN.MD SAMMLUNG",
+    "title": "Wählen Sie aus über 20 echten Design-Systemen.",
+    "description": "Unterstützt durch getdesign.md. Wählen Sie Ihre bevorzugte Design-Ästhetik direkt während des CLI-Scaffoldings oder erkunden Sie die Tokens unten. Jeder Archetyp umfasst vollständige Typografie, kalibrierte OKLCH-Farbpaletten und Verläufe.",
+    "searchPlaceholder": "Designs durchsuchen (z.B. Linear, Claude, Dark, Neon, Supabase)...",
+    "allTab": "Alle Designs",
+    "aiTab": "KI & LLM",
+    "devToolsTab": "Entwickler-Tools",
+    "cloudTab": "Cloud & Infra",
+    "archetypesTab": "Ästhetik-Archetypen",
+    "copyCommand": "CLI-Befehl kopieren",
+    "copied": "Kopiert!",
+    "emptyResults": "Keine Design-Systeme entsprechen Ihrer Suche."
+  },
+  "Features": {
+    "eyebrow": "KERNFUNKTIONEN",
+    "title": "Mit chirurgischer Präzision gebaut.",
+    "description": "Entworfen nach Geist-Prinzipien: strenger Minimalismus, 1px-Haarlinien und typografiegetriebene Hierarchie."
+  },
+  "FormDemo": {
+    "badge": "LIVE INTERAKTIVE DEMO",
+    "title": "Zod + React Hook Form Sandbox",
+    "description": "Erleben Sie reibungslose Laufzeitvalidierung. Testen Sie Schema-Einschränkungen und sofortige Fehleranzeige ohne Re-Renders."
+  },
+  "Architecture": {
+    "eyebrow": "CODEBASE-ORGANISATION",
+    "title": "Für Skalierung konstruiert.",
+    "description": "Klare Trennung der Zuständigkeiten mit Domänenmodulen, gemeinsamer Infrastruktur und typsicheren Schichten."
+  },
+  "CtaBand": {
+    "eyebrow": "STARTEN",
+    "title": "Bereit für Ihre nächste Webanwendung?",
+    "description": "Sparen Sie Tage an Konfigurationsaufwand. Klonen Sie diese Vorlage oder nutzen Sie das CLI für einen schnellen Start.",
+    "deployButton": "Jetzt Starten",
+    "githubButton": "Auf GitHub favorisieren"
+  },
+  "Footer": {
+    "description": "Entwickelt mit dem Geist-Designsystem — minimalistische dunkle Ästhetik auf hellem Grund mit präziser Typografie.",
+    "status": "Alle Systeme betriebsbereit • Turbopack v16.3",
+    "copyright": "Next.js Starter-Template. Open-Source unter MIT-Lizenz."
+  },
+  "LocaleSwitcher": {
+    "label": "Sprache",
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch",
+    "ja": "日本語"
+  },
+  "ErrorPage": {
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Ein unerwarteter Fehler ist aufgetreten. Sie können die Komponente neu laden oder zur Startseite zurückkehren.",
+    "retryButton": "Erneut versuchen",
+    "homeButton": "Zur Startseite"
+  },
+  "NotFoundPage": {
+    "title": "Seite nicht gefunden",
+    "description": "Die angeforderte Ressource konnte nicht gefunden werden. Möglicherweise wurde sie verschoben oder gelöscht.",
+    "homeButton": "Zur Startseite"
+  },
+  "Dashboard": {
+    "overviewBadge": "WORKSPACE-ÜBERSICHT",
+    "title": "Ressourcen-Hub & Bereitstellungen",
+    "description": "Echtzeit-Edge-Dienste, Serverless-Pipelines und aktive Arbeitslasten.",
+    "refreshButton": "Aktualisieren",
+    "logoutButton": "Abmelden",
+    "newProjectButton": "Neues Projekt",
+    "Metrics": {
+      "totalProjects": "Gesamtprojekte",
+      "activeDeployments": "Aktive Dienste",
+      "bandwidth": "Bandbreite",
+      "uptime": "Systemverfügbarkeit"
+    },
+    "Table": {
+      "searchPlaceholder": "Projekte nach Name oder Beschreibung durchsuchen...",
+      "nameColumn": "Projektname",
+      "statusColumn": "Status",
+      "tierColumn": "Stufe",
+      "requestsColumn": "Anfragen (30T)",
+      "actionsColumn": "Aktionen",
+      "noProjects": "Keine Projekte entsprechen Ihren Filterkriterien."
+    },
+    "CreateDialog": {
+      "title": "Neues Projekt erstellen",
+      "description": "Konfigurieren Sie Spezifikationen und Stufe für Ihren neuen Dienst.",
+      "nameLabel": "Projekt-Slug",
+      "descriptionLabel": "Beschreibung (optional)",
+      "descriptionPlaceholder": "Kurze Zusammenfassung des Projektzwecks...",
+      "cancelButton": "Abbrechen",
+      "submitButton": "Projekt erstellen",
+      "creatingButton": "Wird erstellt..."
+    }
+  },
+  "Auth": {
+    "title": "Konto-Anmeldung",
+    "description": "Geben Sie Ihre Anmeldedaten ein, um auf das Dashboard zuzugreifen.",
+    "orContinueWith": "Oder fortfahren mit",
+    "emailLabel": "E-Mail-Adresse",
+    "passwordLabel": "Passwort",
+    "forgotPassword": "Passwort vergessen?",
+    "rememberMe": "Dieses Gerät für 30 Tage merken",
+    "signInButton": "Anmelden",
+    "signingIn": "Anmeldung läuft..."
+  }
+}

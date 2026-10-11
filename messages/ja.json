@@ -1,0 +1,134 @@
+{
+  "Navbar": {
+    "brand": "next-starter",
+    "versionBadge": "v16.3 Next.js",
+    "features": "機能紹介",
+    "techStack": "技術スタック",
+    "formDemo": "フォーム & Zod デモ",
+    "architecture": "アーキテクチャ",
+    "quickstart": "クイックスタート",
+    "githubStars": "★ スター",
+    "deploy": "デプロイ",
+    "dashboard": "ダッシュボード",
+    "login": "ログイン"
+  },
+  "Hero": {
+    "eyebrow": "Next.js 16 本番向けスターターキット",
+    "subEyebrow": "Turbopack & Tailwind v4",
+    "title": "モダン Web アプリケーションのためのエンジニアリング設計図。",
+    "description": "Next.js 16 App Router、React 19、Tailwind CSS v4、Base UI / Shadcn、厳格な Zod バリデーションを事前設定。開発者の速度と構造の純粋さを重視して設計されています。",
+    "deployButton": "プロジェクトを開始",
+    "formDemoButton": "フォームデモを体験",
+    "quickScaffold": "クイック足場作成",
+    "copySuccess": "クリップボードにコピーしました"
+  },
+  "TechStack": {
+    "eyebrow": "厳選されたプロダクションスタック",
+    "title": "最高峰のツール群。無駄はゼロ。",
+    "description": "すべてのレイヤーがベンチマークパフォーマンス、開発体験、本番での信頼性について検証済みです。"
+  },
+  "DesignCatalog": {
+    "eyebrow": "GETDESIGN.MD コレクション",
+    "title": "20以上の実世界デザインシステムから選択可能。",
+    "description": "getdesign.md 提供。CLI スキャフォールディング時に希望のデザイン美学を直接選択、または以下のトークンを確認できます。すべてのアーキタイプには完全なタイポグラフィ、調整済み OKLCH カラーパレット、1px 境界線、グラデーションが含まれています。",
+    "searchPlaceholder": "キーワードでデザインを検索 (例: Linear, Claude, Dark, Neon, Supabase)...",
+    "allTab": "すべてのデザイン",
+    "aiTab": "AI & LLM",
+    "devToolsTab": "開発者ツール",
+    "cloudTab": "クラウド & インフラ",
+    "archetypesTab": "美学アーキタイプ",
+    "copyCommand": "CLIコマンドをコピー",
+    "copied": "コピー完了！",
+    "emptyResults": "条件に一致するデザインシステムが見つかりませんでした。"
+  },
+  "Features": {
+    "eyebrow": "コア機能",
+    "title": "緻密な精度で構築。",
+    "description": "Geist デザイン原則に従って設計：徹底したミニマリズム、1px の極細線、タイポグラフィ重視の階層。"
+  },
+  "FormDemo": {
+    "badge": "インタラクティブ ライブデモ",
+    "title": "Zod + React Hook Form サンドボックス",
+    "description": "シームレスなランタイムバリデーション。ライブスキーマ制約、即時エラー反映、再レンダリング不要の操作性を体験。"
+  },
+  "Architecture": {
+    "eyebrow": "コードベース構成",
+    "title": "拡張性を考慮した設計。",
+    "description": "ドメインモジュール、コア共有インフラストラクチャ、型安全スキーマ層による明確な関心の分離。"
+  },
+  "CtaBand": {
+    "eyebrow": "今すぐ開始",
+    "title": "新しい Web アプリケーションを開発する準備はできましたか？",
+    "description": "面倒な初期設定を省略。このテンプレートをクローンまたは CLI で作成して、本番品質のアーキテクチャですぐに開発を開始しましょう。",
+    "deployButton": "今すぐ開始",
+    "githubButton": "GitHub でスター"
+  },
+  "Footer": {
+    "description": "Geist デザインシステムを採用 — 明瞭なモノトーンと精緻なタイポグラフィによる開発者プラットフォームの美学。",
+    "status": "全システム正常稼働中 • Turbopack v16.3",
+    "copyright": "Next.js スターターテンプレート。MIT ライセンスによるオープンソース。"
+  },
+  "LocaleSwitcher": {
+    "label": "言語",
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch",
+    "ja": "日本語"
+  },
+  "ErrorPage": {
+    "title": "エラーが発生しました",
+    "description": "予期しないエラーが発生しました。コンポーネントを再読み込みするか、トップページに戻ってください。",
+    "retryButton": "再試行",
+    "homeButton": "トップページへ戻る"
+  },
+  "NotFoundPage": {
+    "title": "ページが見つかりません",
+    "description": "お探しのページまたはリソースが見つかりませんでした。移動または削除された可能性があります。",
+    "homeButton": "トップページへ戻る"
+  },
+  "Dashboard": {
+    "overviewBadge": "ワークスペース概要",
+    "title": "リソース & デプロイメント ハブ",
+    "description": "リアルタイムのエッジサービス、デプロイパイプライン、およびアクティブなワークロード。",
+    "refreshButton": "更新",
+    "logoutButton": "ログアウト",
+    "newProjectButton": "新規プロジェクト",
+    "Metrics": {
+      "totalProjects": "総プロジェクト数",
+      "activeDeployments": "稼働中サービス",
+      "bandwidth": "帯域幅使用量",
+      "uptime": "稼働率"
+    },
+    "Table": {
+      "searchPlaceholder": "プロジェクト名または説明で検索...",
+      "nameColumn": "プロジェクト名",
+      "statusColumn": "ステータス",
+      "tierColumn": "プラン",
+      "requestsColumn": "リクエスト数 (30日)",
+      "actionsColumn": "操作",
+      "noProjects": "条件に一致するプロジェクトは見つかりませんでした。"
+    },
+    "CreateDialog": {
+      "title": "新規プロジェクト作成",
+      "description": "新しいサービスの仕様とプランを設定してください。",
+      "nameLabel": "識別子 (Slug)",
+      "descriptionLabel": "説明 (任意)",
+      "descriptionPlaceholder": "プロジェクトの目的の簡単な概要...",
+      "cancelButton": "キャンセル",
+      "submitButton": "プロジェクトを作成",
+      "creatingButton": "作成中..."
+    }
+  },
+  "Auth": {
+    "title": "アカウント ログイン",
+    "description": "ダッシュボードにアクセスするにはログイン情報を入力してください。",
+    "orContinueWith": "または以下でログイン",
+    "emailLabel": "メールアドレス",
+    "passwordLabel": "パスワード",
+    "forgotPassword": "パスワードをお忘れですか？",
+    "rememberMe": "30日間ログイン状態を保持する",
+    "signInButton": "ログイン",
+    "signingIn": "ログイン中..."
+  }
+}

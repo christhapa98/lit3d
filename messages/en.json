@@ -1,0 +1,134 @@
+{
+  "Navbar": {
+    "brand": "next-starter",
+    "versionBadge": "v16.3 Next.js",
+    "features": "Features",
+    "techStack": "Tech Stack",
+    "formDemo": "Form & Zod Demo",
+    "architecture": "Architecture",
+    "quickstart": "Quickstart",
+    "githubStars": "★ Star",
+    "deploy": "Deploy",
+    "dashboard": "Dashboard",
+    "login": "Login"
+  },
+  "Hero": {
+    "eyebrow": "Next.js 16 Production Starter Kit",
+    "subEyebrow": "Turbopack & Tailwind v4",
+    "title": "The engineering blueprint for modern web applications.",
+    "description": "Pre-configured with Next.js 16 App Router, React 19, Tailwind CSS v4, Base UI / Shadcn, and strict Zod validation. Engineered for developer velocity, structural purity, and sub-second builds.",
+    "deployButton": "Deploy Application",
+    "formDemoButton": "Interactive Form Demo",
+    "quickScaffold": "Quick Scaffold",
+    "copySuccess": "Copied to clipboard"
+  },
+  "TechStack": {
+    "eyebrow": "CURATED PRODUCTION STACK",
+    "title": "First-class tooling. Zero unnecessary fluff.",
+    "description": "Every layer has been vetted for benchmark performance, clean developer ergonomics, and rock-solid production reliability."
+  },
+  "DesignCatalog": {
+    "eyebrow": "GETDESIGN.MD COLLECTION",
+    "title": "Choose from 20+ Real-World Design Systems.",
+    "description": "Powered by getdesign.md. Select your preferred design aesthetic directly during CLI scaffolding or explore the tokens below. Every archetype includes full typography, calibrated OKLCH color palettes, 1px hairline borders, and ambient mesh gradients.",
+    "searchPlaceholder": "Search designs by keyword (e.g. Linear, Claude, Dark, Neon, Supabase)...",
+    "allTab": "All Designs",
+    "aiTab": "AI & LLM",
+    "devToolsTab": "Developer Tools",
+    "cloudTab": "Cloud & Infra",
+    "archetypesTab": "Aesthetic Archetypes",
+    "copyCommand": "Copy CLI Command",
+    "copied": "Copied!",
+    "emptyResults": "No design systems match your search."
+  },
+  "Features": {
+    "eyebrow": "CORE CAPABILITIES",
+    "title": "Built with surgical precision.",
+    "description": "Designed according to Geist principles: strict minimalism, 1px hairlines, and typography-driven hierarchy."
+  },
+  "FormDemo": {
+    "badge": "LIVE INTERACTIVE DEMO",
+    "title": "Zod + React Hook Form Sandbox",
+    "description": "Experience frictionless runtime validation. Test live schema constraints, instant error reflection, and zero-rerender form ergonomics."
+  },
+  "Architecture": {
+    "eyebrow": "CODEBASE ORGANIZATION",
+    "title": "Architected for growth.",
+    "description": "Clean separation of concerns with domain modules, core shared infrastructure, and type-safe schema layers."
+  },
+  "CtaBand": {
+    "eyebrow": "GET STARTED",
+    "title": "Ready to build your next web application?",
+    "description": "Skip days of boilerplate configuration. Clone this template or use the CLI to start developing with production-ready architecture immediately.",
+    "deployButton": "Get Started",
+    "githubButton": "Star on GitHub"
+  },
+  "Footer": {
+    "description": "Designed with the Geist design system — a stark black-on-near-white developer platform aesthetic, 1px hairlines, and strict typography.",
+    "status": "All Systems Operational • Turbopack v16.3",
+    "copyright": "Next.js Starter Template. Open-source under MIT."
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch",
+    "ja": "日本語"
+  },
+  "ErrorPage": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred during page execution. You can attempt to reload the component or navigate back home.",
+    "retryButton": "Try Again",
+    "homeButton": "Back to Home"
+  },
+  "NotFoundPage": {
+    "title": "Page not found",
+    "description": "The requested resource or page could not be located. It may have been moved or removed.",
+    "homeButton": "Return to Homepage"
+  },
+  "Dashboard": {
+    "overviewBadge": "WORKSPACE OVERVIEW",
+    "title": "Resource Hub & Deployments",
+    "description": "Real-time edge services, serverless deployment pipelines, and active workloads.",
+    "refreshButton": "Refresh",
+    "logoutButton": "Sign Out",
+    "newProjectButton": "New Project",
+    "Metrics": {
+      "totalProjects": "Total Projects",
+      "activeDeployments": "Active Deployments",
+      "bandwidth": "Bandwidth Used",
+      "uptime": "System Uptime"
+    },
+    "Table": {
+      "searchPlaceholder": "Search projects by name or description...",
+      "nameColumn": "Project Name",
+      "statusColumn": "Status",
+      "tierColumn": "Tier",
+      "requestsColumn": "Requests (30d)",
+      "actionsColumn": "Actions",
+      "noProjects": "No projects match your current filter criteria."
+    },
+    "CreateDialog": {
+      "title": "Create New Project",
+      "description": "Configure your deployment service settings and tier specifications.",
+      "nameLabel": "Project Slug",
+      "descriptionLabel": "Description (optional)",
+      "descriptionPlaceholder": "Brief summary of service purpose...",
+      "cancelButton": "Cancel",
+      "submitButton": "Create Project",
+      "creatingButton": "Creating..."
+    }
+  },
+  "Auth": {
+    "title": "Account Sign In",
+    "description": "Enter your credentials to access the workspace dashboard.",
+    "orContinueWith": "Or continue with",
+    "emailLabel": "Email address",
+    "passwordLabel": "Password",
+    "forgotPassword": "Forgot password?",
+    "rememberMe": "Remember this device for 30 days",
+    "signInButton": "Sign in to Workspace",
+    "signingIn": "Signing in..."
+  }
+}
