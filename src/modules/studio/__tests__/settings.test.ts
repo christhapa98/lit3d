@@ -1,0 +1,4 @@
+import { describe, it, expect } from "vitest";
+import { settingsSchema } from "@/core/commerce/settings-schema";
+const settings = { business: { name: "Studio", address: "Kathmandu", email: "studio@example.com" }, pricing: { materialPerGram: 2, machinePerHour: 50, setup: 10, markupPercent: 25, minimum: 100, leadDays: 3 }, approvedModelIds: ["12"] };
+describe("Studio settings", () => { it("accepts rates and commercial approvals without product records", () => { expect(settingsSchema.parse(settings)).toEqual(settings); }); it("rejects negative rates and invalid commercial IDs", () => { expect(settingsSchema.safeParse({ ...settings, pricing: { ...settings.pricing, machinePerHour: -1 } }).success).toBe(false); expect(settingsSchema.safeParse({ ...settings, approvedModelIds: ["https://evil.example"] }).success).toBe(false); }); });
