@@ -1,47 +1,32 @@
 "use client";
 
-import { useLocale } from "next-intl";
-import { useRouter, usePathname } from "@/core/i18n/routing";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter, usePathname, routing } from "@/core/i18n/routing";
 import { useTransition } from "react";
 import { Globe } from "lucide-react";
 
 export function LocaleSwitcher() {
   const locale = useLocale();
+  const t = useTranslations("LocaleSwitcher");
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
 
-  const locales = [
-    { code: "en", label: "EN", full: "English" },
-    { code: "es", label: "ES", full: "Español" },
-    { code: "fr", label: "FR", full: "Français" },
-    { code: "de", label: "DE", full: "Deutsch" },
-    { code: "ja", label: "JA", full: "日本語" },
-  ] as const;
-
-  const handleSelect = (nextLocale: string) => {
+  function handleSelect(nextLocale: string) {
+    const query = window.location.search;
     startTransition(() => {
-      router.replace(pathname, { locale: nextLocale });
+      router.replace(`${pathname}${query}${window.location.hash}`, { locale: nextLocale });
     });
-  };
+  }
 
   return (
-    <div className="relative inline-flex items-center gap-1 rounded-[6px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] px-1.5 py-1 text-xs">
-      <Globe className="h-3 w-3 text-[#8f8f8f] shrink-0" />
-      <select
-        value={locale}
-        disabled={isPending}
-        onChange={(e) => handleSelect(e.target.value)}
-        aria-label="Select language"
-        className="bg-transparent text-[11px] font-mono text-[#171717] dark:text-[#ededed] outline-none cursor-pointer pr-1"
-      >
-        {locales.map((item) => (
-          <option
-            key={item.code}
-            value={item.code}
-            className="bg-white dark:bg-[#141414] text-[#171717] dark:text-white"
-          >
-            {item.label} ({item.full})
+    <div className="relative inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm">
+      <Globe aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+      <select value={locale} disabled={isPending} onChange={event => handleSelect(event.target.value)}
+        aria-label={t("label")} className="h-full min-w-0 cursor-pointer bg-transparent text-xs outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">
+        {routing.locales.map(code => (
+          <option key={code} value={code} className="bg-background text-foreground">
+            {t(code)}
           </option>
         ))}
       </select>

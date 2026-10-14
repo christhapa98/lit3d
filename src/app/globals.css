@@ -49,7 +49,7 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  --background: oklch(0.985 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -60,7 +60,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.48 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -132,4 +132,68 @@
   background-image: 
     linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+}
+@media print { @page { margin: 16mm; } body { background: white; color: black; } }
+
+/* Full-width layout rhythm shared by storefront and workspaces. */
+@utility app-gutter {
+  padding-inline: 1.25rem;
+  @media (min-width: 768px) { padding-inline: 2rem; }
+  @media (min-width: 1280px) { padding-inline: 3rem; }
+}
+
+/* Storefront motion: short entrances, no layout movement, reduced-motion first. */
+@keyframes storefront-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes storefront-image {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+@keyframes storefront-confirm {
+  from { opacity: 0; transform: scale(0.75); }
+  to { opacity: 1; transform: scale(1); }
+}
+@utility store-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: storefront-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@utility store-image-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: storefront-image 260ms ease-out both;
+  }
+}
+@utility store-confirm {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: storefront-confirm 180ms ease-out both;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Invoice output stays legible regardless of the active screen theme. */
+@media print {
+  body:has(.invoice-document) {
+    --background: white;
+    --foreground: #171717;
+    --muted-foreground: #525252;
+    --border: #d4d4d4;
+    color: #171717;
+    background: white;
+  }
+  body:has(.invoice-document) header,
+  body:has(.invoice-document) footer,
+  body:has(.invoice-document) [data-sonner-toaster],
+  body:has(.invoice-document) nextjs-portal { display: none !important; }
+  body:has(.invoice-document) main { display: block; }
+  body:has(.invoice-document) main > section { padding: 0; }
+  body:has(.invoice-document) .grid { display: block; }
+  .invoice-document { animation: none; transform: none; opacity: 1; }
+  .invoice-document thead { display: table-header-group; }
+  .invoice-document tr { break-inside: avoid; }
+  .invoice-document th, .invoice-document td { overflow-wrap: anywhere; }
+  .invoice-document a { text-decoration: none; }
 }

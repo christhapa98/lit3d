@@ -23,7 +23,7 @@ export function DashboardModule() {
   } = useDashboard();
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+    <div className="app-gutter w-full py-10 space-y-8">
       <DashboardHeader onOpenCreateDialog={() => setCreateDialogOpen(true)} />
       <MetricsGrid metrics={metrics} isLoading={isLoading} />
       <ProjectsTable

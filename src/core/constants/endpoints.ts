@@ -1,7 +1,2 @@
 export const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-
-export const endpoints = {
-  projects: "/api/projects",
-  metrics: "/api/dashboard/metrics",
-  authLogin: "/api/auth/login",
-} as const;
+export const endpoints = { catalog: "/api/catalog", modelDownload: "/api/catalog/download", projects: "/api/projects", metrics: "/api/dashboard/metrics", authLogin: "/api/auth/login", studio: "/api/studio", notifications: "/api/studio/notifications", diagnostics: "/api/studio/diagnostics", quote: "/api/quote", orders: "/api/orders", reviews: "/api/reviews" } as const;

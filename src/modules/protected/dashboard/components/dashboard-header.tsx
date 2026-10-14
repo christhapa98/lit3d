@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Plus, LayoutDashboard, RefreshCw, LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { signOut } from "next-auth/react";
+import { useClerk } from "@clerk/nextjs";
 import { useAuthStore } from "@/core/store";
 import { dashboardKeys } from "../data/use-dashboard-queries";
 
@@ -14,6 +14,7 @@ interface DashboardHeaderProps {
 
 export function DashboardHeader({ onOpenCreateDialog }: DashboardHeaderProps) {
   const t = useTranslations("Dashboard");
+  const { signOut } = useClerk();
   const queryClient = useQueryClient();
   const logout = useAuthStore((s) => s.logout);
 
@@ -23,7 +24,7 @@ export function DashboardHeader({ onOpenCreateDialog }: DashboardHeaderProps) {
 
   const handleLogout = async () => {
     logout();
-    await signOut({ callbackUrl: "/login" });
+    await signOut({ redirectUrl: "/login" });
   };
 
   return (

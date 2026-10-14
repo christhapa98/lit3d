@@ -1,1 +1,1 @@
-export { handlers, auth, signIn, signOut } from "./auth";
+export { auth } from "@/core/auth/auth";

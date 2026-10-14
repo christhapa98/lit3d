@@ -9,13 +9,19 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepare": "husky"
+    "prepare": "husky",
+    "launch:check": "node scripts/launch-check.mjs",
+    "backup": "node scripts/backup-db.mjs",
+    "migrate": "node scripts/migrate-db.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
+    "@clerk/nextjs": "^7.9.14",
     "@hookform/resolvers": "^5.9.1",
+    "@supabase/supabase-js": "^2.117.3",
     "@tanstack/react-query": "^5.104.0",
     "@tanstack/react-query-devtools": "^5.104.0",
+    "axios": "^1.20.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
     "lucide-react": "^1.48.0",

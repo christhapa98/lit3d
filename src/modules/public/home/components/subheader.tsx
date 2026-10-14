@@ -1,5 +1,4 @@
 import { useTranslations } from "next-intl";
-import { Link } from "@/core/i18n/routing";
 
 export function Subheader() {
   const t = useTranslations("Navbar");

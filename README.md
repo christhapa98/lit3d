@@ -1,363 +1,185 @@
-<div align="center">
+# Lit3D
 
-# Next.js 16 Production Starter Template & CLI
+A single-vendor, made-to-order 3D printing storefront built with Next.js 16, React 19, Tailwind v4, next-intl, Clerk, and Supabase.
 
-An enterprise-ready, high-performance foundation built on **Next.js 16**, **React 19**, **Tailwind CSS v4**, **Base UI / Shadcn**, **Auth.js v5**, **Zod**, and **React Hook Form** — engineered with the **Geist design system**.
+## Data ownership
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.3-black?style=flat&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.2-61dafb?style=flat&logo=react)](https://react.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.0-38bdf8?style=flat&logo=tailwindcss)](https://tailwindcss.com/)
-[![Auth.js](https://img.shields.io/badge/Auth.js-v5.0_Beta-purple?style=flat&logo=auth0)](https://authjs.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
-[![CI](https://img.shields.io/badge/CI-Passing-brightgreen?style=flat&logo=githubactions)](https://github.com/workwithchris/next-starter/actions)
-[![npm version](https://img.shields.io/npm/v/create-starter-next.svg?style=flat&color=blue)](https://www.npmjs.com/package/create-starter-next)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
+- MakerWorld is the live product source: homepage listings, search results, model details, images, creator attribution, licenses, and print profiles.
+- There is **no product catalog table, seeded catalog, or offline model fixture in the storefront**.
+- Supabase stores business settings and orders. An order contains an immutable snapshot of its purchased model, print profile, pricing, customer details, and business information.
+- The cart is persisted in browser local storage, with SKU/color configurations kept distinct. Source calls use Axios through the shared API client, with HTTP/2, cancellation and bounded responses. Calls are deduplicated and discovery/image previews use bounded in-memory caches; Axios does not use Next.js fetch caching. No source catalog is stored in the database.
 
-[**Live Demo**](http://localhost:3000) • [**NPM Package**](https://www.npmjs.com/package/create-starter-next) • [**GitHub Repository**](https://github.com/workwithchris/next-starter) • [**Design Spec (DESIGN.md)**](DESIGN.md)
+## Local setup
 
-</div>
-
----
-
-## ⚡ Quick Scaffold via CLI
-
-Scaffold a production-grade application in seconds using the official CLI:
-
-```bash
-# Interactive setup (prompts for preset, package manager, and git)
-npx create-starter-next my-app
-# or
-pnpm create starter-next my-app
-# or
-bun create starter-next my-app
-# or
-npm create starter-next my-app
+```sh
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-### ⚡ Non-Interactive Instant Scaffolding (Flags)
-For CI/CD scripts or power users who want instant setup without prompts:
+Fill in `.env.local` locally; never commit secrets:
 
-```bash
-# Instant fullstack app with pnpm and git
-npx create-starter-next my-app --fullstack --pnpm --git -y
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`: your Clerk application.
+- `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY`: your Supabase project URL and server-only secret/service-role key. The secret key is never passed to browser code.
+- `CLERK_ADMIN_USER_IDS`: comma-separated Clerk user IDs allowed to manage `/en/dashboard`.
+- `NEXT_PUBLIC_APP_URL`: your deployment origin.
+- Leave `NEXT_PUBLIC_API_URL` empty for same-origin application APIs.
 
-# Instant minimal app with bun
-bun create starter-next my-app --minimal -y
-```
+Run `src/core/commerce/migrations/001-orders.sql` in Supabase's SQL editor. It creates `business_settings`, `orders`, an invoice-number sequence, and row-level access rules. It creates no products table. Enable the native Clerk third-party provider in Supabase if using Clerk tokens for direct customer order reads; the current Next.js API verifies Clerk identity and scopes database access on the server.
 
-#### CLI Options & Flags:
-| Flag | Description |
-|---|---|
-| `--fullstack` | Scaffolds Fullstack preset (Auth.js, Protected Dashboard, Mock APIs). |
-| `--minimal` | Scaffolds Minimal preset (Clean core foundation, i18n, Tailwind v4). |
-| `--preset <name>` | Select preset (`fullstack` or `minimal`). |
-| `--pnpm` / `--npm` / `--bun` / `--yarn` | Select package manager. |
-| `--pm <manager>` | Specify package manager (`pnpm`, `npm`, `bun`, `yarn`). |
-| `--git` / `--no-git` | Initialize git repository (or skip). |
-| `--install` / `--no-install` | Install dependencies immediately (or skip). |
-| `-y`, `--yes` | Skip all interactive prompts and use smart defaults. |
-| `-h`, `--help` | Show CLI help message and flag list. |
+Official setup references:
 
----
+- [Clerk Next.js quickstart](https://clerk.com/docs/getting-started/quickstart)
+- [Supabase Clerk integration](https://supabase.com/docs/guides/auth/third-party/clerk)
 
-## 📊 Preset Comparison Matrix
+Sign in as an authorized administrator and open `/en/dashboard` to configure your actual business identity, NPR pricing rates, pickup address, production lead days, and commercial model approvals. No example rates are silently applied. Product ordering stays disabled until sales configuration is complete. Commercial approvals store model IDs only, not product data. Each approved ID must be covered by your actual commercial printing rights.
 
-| Feature / Architecture | Minimal Preset | Fullstack Preset |
-|---|:---:|:---:|
-| **Next.js 16 App Router & Turbopack** | ✅ | ✅ |
-| **React 19 & React Compiler Optimizations** | ✅ | ✅ |
-| **Tailwind CSS v4 & Vercel Geist Design System** | ✅ | ✅ |
-| **Accessible Base UI / Shadcn Primitives** | ✅ | ✅ |
-| **5-Locale i18n (`en`, `es`, `fr`, `de`, `ja`) with `next-intl`** | ✅ | ✅ |
-| **TanStack React Query v5 + Devtools** | ✅ | ✅ |
-| **Zod Schema & React Hook Form Engine** | ✅ | ✅ |
-| **Enterprise Network Client Suite (HTTP, SSE, WebSocket)** | ✅ | ✅ |
-| **Next.js 16 Edge Proxy Middleware** | ✅ | ✅ |
-| **Vitest 5 Unit & Integration Testing Suite** | ✅ | ✅ |
-| **Production SEO (sitemap.ts, robots.ts, manifest.ts)** | ✅ | ✅ |
-| **GitHub Actions CI/CD Pipeline** | ✅ | ✅ |
-| **Auth.js / NextAuth v5 (Credentials + OAuth Providers)** | ❌ *(Cleanly Pruned)* | ✅ *(Included)* |
-| **Auto-Generated Cryptographic `AUTH_SECRET` in `.env.local`** | ❌ *(Cleanly Pruned)* | ✅ *(Included)* |
-| **Two-Tier Protected Routes (`src/proxy.ts` + Server Layout)** | ❌ *(Cleanly Pruned)* | ✅ *(Included)* |
-| **Protected `/dashboard` Workspace with Metrics & Modals** | ❌ *(Cleanly Pruned)* | ✅ *(Included)* |
-| **CRUD REST API Route Handlers (`/api/...`)** | ❌ *(Cleanly Pruned)* | ✅ *(Included)* |
-| **Persistent Zustand Auth Store (`auth-store.ts`)** | ❌ *(Cleanly Pruned)* | ✅ *(Included)* |
+## MakerWorld integration status
 
----
+Public page data and script bundles were inspected on October 11, 2026:
 
-## 🌟 Highlights
+- Homepage JSON: `/_next/data/{buildId}/en.json`; `pageProps.v2Props.foryouData.hits[].design`.
+- Search JSON: `/_next/data/{buildId}/en/search/models.json?keyword=...&orderBy=...`; `pageProps.designs`, `total`.
+- Next data build ID uses `MAKERWORLD_BUILD_ID` or the supplied bootstrap ID, and discovers the current ID from page HTML on HTTP 404. Source HTML remains a fallback.
+- Details: `/api/v1/design-service/design/{id}` returns a full design object when accessible, with a fallback to `/en/models/{id}` page data.
+- Profiles: `instances[]`, with `prediction` in seconds, `weight` in grams, materials and printer/plate metadata.
 
-- ⚡ **Next.js 16 & Turbopack**: Sub-second Hot Module Replacement (HMR), React Server Components (RSC), and nested layout routing.
-- ⚛️ **React 19 & React Compiler**: Preconfigured with `babel-plugin-react-compiler` for automatic memoization without boilerplate `useMemo` / `useCallback`.
-- 🔐 **Dedicated Auth.js (NextAuth v5)**: Complete authentication layer in `@/core/auth` supporting Credentials and OAuth (GitHub, Google), session token callbacks, and defense-in-depth route guards.
-- 🔄 **TanStack React Query v5**: Production-grade server state management and asynchronous data fetching with isolated SSR caches, smart refetching, and React Query Devtools.
-- 🐻 **Zustand State Management**: Lightweight, atomic UI state with feature-scoped slices and persistent global auth state.
-- 🎨 **Tailwind CSS v4 & Nova Theme**: Pure CSS variable engine with zero JavaScript overhead, configured with Shadcn UI & accessible Base UI primitives.
-- 📐 **Geist Design Language**: Strictly adheres to [DESIGN.md](DESIGN.md) — minimalist black-on-near-white canvas (`#fafafa`), deep ink (`#171717`), 1px hairlines (`#ebebeb`), dual button radius (100px marketing pills vs. 6px square app controls), and the signature hero mesh gradient.
-- 🛡️ **Type-Safe Form Sandbox**: Built-in runtime validation using **Zod** and **React Hook Form** with `@hookform/resolvers/zod`.
-- 🌐 **Full i18n Suite (5 Locales)**: Powered by `next-intl` across English (`en`), Spanish (`es`), French (`fr`), German (`de`), and Japanese (`ja`).
-- 🌓 **Seamless Dark Mode**: Powered by `next-themes` with zero flash-of-unstyled-content (FOUC), system preference detection, and smooth light/dark switching.
-- 🔔 **Toast Notifications**: Built-in **Sonner** toaster with dark-mode support.
-- 🔍 **Production SEO & PWA**: Dynamic `sitemap.ts`, `robots.ts`, and `manifest.ts` configured for localized multi-region indexing.
-- 🧪 **Vitest Test Suite**: Preconfigured unit and integration testing with JSDOM and React Testing Library utilities (66 passing tests).
-- 🤖 **GitHub Actions CI**: Automated linting, test runner, and production build checks on every push and PR.
+**MakerWorld website listing endpoints remain blocked in this environment.** Public contest discovery supplies a bounded live catalog fallback; detail access works through the Bambu API. Model details now work through Axios HTTP/2 and were verified in the production app, including source images and print profiles. Homepage/search HTML and the supplied Next data JSON URLs return HTTP 403 from curl and Node HTTP/2, even with standard Next navigation headers. Axios 1.20.0 was also tested using both HTTP/1 and HTTP/2: homepage/search remain 403 and direct detail returns 200. The in-app browser JSON tab was separately verified working. The successful browser request includes Cloudflare session cookies; those are not copied into the app. These are internal endpoints; no public supported API was verified. If both listing sources fail, the catalog displays a source-error state rather than inventing products.
 
----
+`MAKERWORLD_ORIGIN` optionally points to an **authorized gateway you operate**, serving original source HTML/JSON at the same fixed `/_next/data/...`, `/en/...` and `/api/v1/design-service/design/...` paths. It is a server deployment setting, never user-controlled. This repository does not supply such a gateway, automate challenges, forward browsing sessions, or promise anti-bot bypass. Validate source access and permission before enabling production use.
 
-## 🧱 Project Structure
+Discovery uses paginated/infinite loading and bounded caching. The fallback searches the available contest-derived catalog; it is not an exhaustive search of all MakerWorld designs. Images use approved MakerWorld CDN hosts; display/reuse permissions still depend on the source and creator's terms.
 
-This template uses a domain-driven modular structure:
+## Orders and invoices
 
-```
-next-starter-template/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                # Automated GitHub Actions CI workflow
-├── messages/                     # Translation dictionaries (5 locales)
-│   ├── en.json                   # English (default)
-│   ├── es.json                   # Spanish
-│   ├── fr.json                   # French
-│   ├── de.json                   # German
-│   └── ja.json                   # Japanese
-│
-├── packages/
-│   └── create-starter-next/      # Official NPM scaffolding CLI package
-│       ├── bin/index.mjs         # CLI generator with interactive presets
-│       └── package.json          # CLI package manifest
-│
-├── src/
-│   ├── app/                      # Next.js App Router
-│   │   ├── [locale]/             # Localized root segment
-│   │   │   ├── (public)/         # Public marketing route group
-│   │   │   │   └── page.tsx      # Landing page (modules/public/home)
-│   │   │   ├── (auth)/           # Authentication route group
-│   │   │   │   └── login/page.tsx# Login & auth (modules/auth)
-│   │   │   ├── (protected)/      # Protected authenticated route group
-│   │   │   │   ├── layout.tsx    # Server session verification via await auth()
-│   │   │   │   └── dashboard/page.tsx # Workspace dashboard (modules/protected/dashboard)
-│   │   │   ├── layout.tsx        # Root layout (Geist font, providers, sonner toaster)
-│   │   │   ├── error.tsx         # Localized error boundary
-│   │   │   ├── not-found.tsx     # Localized 404 boundary
-│   │   │   └── loading.tsx       # Loading skeleton suspense boundary
-│   │   ├── api/                  # Next.js Route Handlers
-│   │   │   ├── auth/[...nextauth]/route.ts # NextAuth v5 GET/POST handler
-│   │   │   ├── projects/route.ts # CRUD projects API (GET, POST, DELETE)
-│   │   │   └── dashboard/metrics/route.ts # Live workspace metrics API
-│   │   ├── globals.css           # Tailwind v4 theme & Geist design tokens
-│   │   ├── manifest.ts           # Web App Manifest generator
-│   │   ├── robots.ts             # Robots.txt generator
-│   │   ├── sitemap.ts            # Multilingual dynamic sitemap
-│   │   └── global-error.tsx      # Root application crash boundary
-│   │
-│   ├── proxy.ts                  # Next.js 16 Proxy convention for locale routing & auth guard
-│   │
-│   ├── core/                     # Shared application infrastructure
-│   │   ├── auth/                 # Auth.js / NextAuth v5 server configuration & providers
-│   │   │   ├── auth.ts           # NextAuth instance & callbacks
-│   │   │   └── index.ts          # Barrel exports (auth, signIn, signOut, handlers)
-│   │   ├── providers/            # QueryProvider, ThemeProvider
-│   │   ├── store/                # Global stores (auth-store.ts with persistence)
-│   │   ├── i18n/                 # next-intl routing & request configuration
-│   │   ├── constants/            # API endpoints & app constants
-│   │   ├── hooks/                # Shared reusable hooks
-│   │   ├── lib/                  # Utility functions (cn classnames helper)
-│   │   └── network/              # Enterprise network client suite
-│   │       ├── client.ts         # Type-safe fetch client (retries, timeouts, schemas)
-│   │       ├── sse.ts            # Server-Sent Events stream client (POST & auth)
-│   │       ├── socket.ts         # Resilient WebSocket client (heartbeat & buffer)
-│   │       └── hooks/            # useSSE & useSocket React hooks
-│   │
-│   ├── modules/                  # Domain-driven feature modules
-│   │   ├── public/               # Public-facing domains
-│   │   │   └── home/             # Marketing landing page
-│   │   ├── auth/                 # Authentication domain
-│   │   │   ├── auth.tsx          # Auth composition root
-│   │   │   ├── components/       # AuthCard, LoginForm, SocialAuthButtons
-│   │   │   ├── hooks/            # use-auth-form.ts
-│   │   │   ├── data/             # auth-types.ts, auth-api.ts
-│   │   │   └── __tests__/        # Auth unit tests
-│   │   └── protected/            # Protected domains
-│   │       └── dashboard/        # Workspace dashboard domain
-│   │           ├── dashboard.tsx # Dashboard composition root
-│   │           ├── components/   # MetricsGrid, ProjectsTable, CreateProjectDialog, Header
-│   │           ├── hooks/        # use-dashboard.ts
-│   │           ├── data/         # dashboard-types.ts, dashboard-api.ts
-│   │           ├── store/        # dashboard-slice.ts (Zustand)
-│   │           └── __tests__/    # Dashboard store & API tests
-│   │
-│   └── components/               # Cross-cutting UI primitives
-│       ├── locale-switcher.tsx   # Language selector dropdown
-│       ├── theme-toggle.tsx      # Dark mode toggle
-│       └── ui/                   # Base UI & Shadcn primitives (button, dialog, badge, input, ...)
-│
-├── DESIGN.md                     # Vercel Geist design system specification
-├── components.json               # Shadcn UI configuration
-└── package.json                  # Dependencies and scripts
-```
+- Currency: NPR, with totals represented as integer minor units.
+- Fulfillment: studio-configured pickup or delivery to supported cities, with studio confirmation before production.
+- Payment: unpaid invoice; no online payment is collected.
+- Pricing: material × grams + machine × hours + setup per unit, with markup and a minimum charge per unit.
+- Checkout re-fetches the model/profile, checks commercial approval and settings, calculates the price server-side, and rejects a changed price for customer review.
+- Quantity: 1–20 per configuration; at most 20 configurations per order.
+- A user-scoped unique request ID prevents duplicate orders on retries. The attempt survives a tab reload with only a hash and request ID in session storage; server request fingerprints reject reusing an ID for changed contents. The client rotates the ID when checkout contents change; server-side policy hashes reject changed terms before placement.
+- Order status and payment status are separate. Administrators update them through server-verified routes.
+- Invoice numbers are generated uniquely by Postgres. The invoice view prints cleanly; use the browser's Save as PDF option. Automatic server-generated PDF files and email delivery are not implemented.
+- Optional studio-configured tax is calculated in integer minor units and snapshotted on invoices. The business must supply its applicable tax rate/label. Cash-on-delivery orders collect a delivery address and support nationwide Nepal delivery or selected cities, with a studio-configured flat fee. Courier booking remains manual.
 
----
+The server API uses the Supabase secret with explicit Clerk ownership checks. Browser roles have no order insert/update access; customers cannot choose totals, invoice numbers, payment status, or another customer ID.
 
-## 🔐 Authentication (Auth.js / NextAuth v5)
+## Routes
 
-Configured under `@/core/auth` with support for Credentials and OAuth providers:
+All customer routes preserve `en`, `es`, `fr`, `de`, or `ja` locale prefixes:
 
-```tsx
-// 1. Server-side session verification in layouts or Server Components
-import { auth } from "@/core/auth";
+- `/`: storefront
+- `/shop`: live MakerWorld search
+- `/models/[id]`: live model detail and configuration
+- `/cart`, `/checkout`: local purchase flow
+- `/login`, `/register`: Clerk sign-in and sign-up
+- `/orders`, `/orders/[id]`: customer order history and invoice
+- `/dashboard`: studio settings and production orders, for approved administrators only
 
-export default async function DashboardPage() {
-  const session = await auth();
-  return <h1>Welcome back, {session?.user?.name}</h1>;
-}
-```
+Legacy starter authentication/project APIs are retired with HTTP 410 responses. The unused starter modules remain as reference code; active commerce routes do not use their mock data or authentication.
 
-```tsx
-// 2. Client-side authentication trigger
-"use client";
+## Validation
 
-import { signIn, signOut } from "next-auth/react";
-
-export function LoginButtons() {
-  return (
-    <>
-      <button onClick={() => signIn("github", { callbackUrl: "/dashboard" })}>
-        Sign in with GitHub
-      </button>
-      <button onClick={() => signOut({ callbackUrl: "/login" })}>
-        Sign Out
-      </button>
-    </>
-  );
-}
-```
-
----
-
-## 🌐 Internationalization (i18n / intl)
-
-This starter is configured with [**next-intl**](https://next-intl-docs.vercel.app/) for high-performance, App Router-first internationalization:
-
-- **Supported Locales**: `en` (English - default), `es` (Spanish), `fr` (French), `de` (German), `ja` (Japanese).
-- **Localized Routing**: Routes map to `/[locale]/...` with automatic locale detection via Next.js 16 `src/proxy.ts`.
-- **Locale Switcher**: Built-in `<LocaleSwitcher />` component in the navbar for seamless instant language toggling.
-- **Message Dictionaries**: Located in `messages/*.json` for clean separation and localization workflows.
-
-### Usage in Components
-
-```tsx
-// Server Component
-import { getTranslations } from "next-intl/server";
-
-export default async function Hero() {
-  const t = await getTranslations("Hero");
-  return <h1>{t("title")}</h1>;
-}
-```
-
-```tsx
-// Client Component
-"use client";
-
-import { useTranslations } from "next-intl";
-
-export function Navbar() {
-  const t = useTranslations("Navbar");
-  return <span>{t("brand")}</span>;
-}
-```
-
----
-
-## 🔄 Server State & Caching (TanStack React Query)
-
-The template is preconfigured with `@tanstack/react-query` v5 and `@tanstack/react-query-devtools` located under `@/core/providers`.
-
-```tsx
-"use client";
-
-import { useQuery } from "@tanstack/react-query";
-import { apiClient } from "@/core/network";
-
-export function ProjectsList() {
-  const { data, isLoading } = useQuery({
-    queryKey: ["projects"],
-    queryFn: () => apiClient.get("/api/projects").then((res) => res.data),
-  });
-
-  if (isLoading) return <div>Loading projects...</div>;
-  return <div>{data?.projects?.length} active projects</div>;
-}
-```
-
----
-
-## 🛡️ Enterprise Network Suite (`@/core/network`)
-
-A type-safe, production-ready network layer engineered for Next.js 16:
-
-- **HTTP Client (`apiClient`)**: Automatic JSON / FormData handling, interceptors, exponential backoff retries, and Zod runtime response schema validation.
-- **Server-Sent Events (`SSEClient` / `useSSE`)**: Supports **POST requests**, **custom auth headers**, and **async iterators** for live streaming and AI/LLM token streams.
-- **Resilient WebSockets (`SocketClient` / `useSocket`)**: Includes auto-reconnection, ping-pong heartbeat, and queued message buffering.
-
-```tsx
-import { apiClient } from "@/core/network";
-import { z } from "zod";
-
-const UserSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  email: z.string().email(),
-});
-
-// Type-safe GET with runtime Zod parsing & automatic retries
-const response = await apiClient.get("/api/users/me", {
-  schema: UserSchema,
-  retries: 2,
-  timeoutMs: 5000,
-});
-```
-
----
-
-## 📋 Available Scripts
-
-| Command | Description |
-|---|---|
-| `pnpm dev` | Starts the Next.js development server with Turbopack on `http://localhost:3000` |
-| `pnpm build` | Compiles an optimized production build with Next.js Turbopack |
-| `pnpm start` | Starts the production server |
-| `pnpm run lint` | Runs ESLint (flat config) to check code quality |
-| `pnpm test` | Runs all 66 Vitest unit and integration test suites |
-| `pnpm test:watch` | Starts Vitest in interactive watch mode |
-
----
-
-## 🎨 Design System Guidelines
-
-This project implements the design specification detailed in [DESIGN.md](DESIGN.md):
-
-- **Palette**:
-  - Canvas: `#fafafa` (light) / `#000000` (dark)
-  - Card Surface: `#ffffff` (light) / `#101010` (dark)
-  - Ink (Headings): `#171717` (light) / `#ededed` (dark)
-  - Hairline: `1px solid #ebebeb` (light) / `#262626` (dark)
-- **Buttons**:
-  - **Marketing CTAs**: `rounded-full` (100px pill)
-  - **App & Nav Controls**: `rounded-[6px]` (6px tight square)
-- **Typography**:
-  - Display XL: Geist Sans 600 with `-2.4px` letter tracking
-  - Eyebrows: Geist Mono 500 uppercase
-
----
-
-## 🚀 Production Deployment
-```bash
+```sh
+npm run lint
+npm test
 npm run build
-npm run start
 ```
 
----
+Tests cover source mapping and failures, unsafe image URLs, pricing and quantity validation, cart interactions, profile selection, commercial approvals, server-owned prices, identity scoping, idempotent retries, and price-change rejection. Live Clerk sign-in, Supabase writes/RLS, source reliability, and invoice numbering require real external configuration and must be verified before launch.
 
-## 📄 License
+## Commerce launch setup
 
-This starter template and CLI are open-source software licensed under the [MIT License](LICENSE).
+The store now separates live model discovery from `/products`, a studio-curated list of sellable SKUs. Configure products under Dashboard → Sales & fulfillment setup: model/profile IDs, tested material, local colors, dimensions, included parts, fixed NPR price in minor units, lead days, and commercial permission reference/expiry. An active product must have a valid approved source profile before sales can be enabled. No source catalog is copied into the database; business settings store offer metadata and source references.
+
+Patan is the initial pickup city. The exact address/hours, support number, payment instructions and cancellation/return/privacy policies must be supplied by the business. Sales default to disabled. Manual payment supports cash on delivery, pay-at-pickup or bank transfer; neither collects an online payment or initiates a bank transaction. Paid/refunded status changes require a real transaction reference. Completed orders require payment to be recorded.
+
+Apply `src/core/commerce/migrations/002-fulfillment.sql` and `003-reviews.sql` after migration 001. Migration 002 adds production assignments, pickup/payment/policy snapshots, order history, cancellation requests, revision guards and an atomic notification outbox. Direct customer database reads exclude internal production/payment notes. Migration 003 adds verified product reviews: only the owner of a paid, completed order may review a purchased SKU.
+
+Notifications are queued transactionally when an order is created or customer-facing state changes. Set server-only `ORDER_NOTIFICATION_WEBHOOK_URL` and `ORDER_NOTIFICATION_WEBHOOK_SECRET` to an HTTPS delivery adapter you operate. It receives an authenticated JSON event with event ID, invoice number, recipient email, status/payment state and ready date. It must deduplicate the `Idempotency-Key` header and deliver the email/SMS before returning success. The administrator can dispatch pending events in the dashboard. A protected scheduler endpoint is implemented; its external schedule, a concrete email/SMS provider, online payment gateway, delivery courier booking, tax-specific accounting and continuous monitoring are not configured. No messages or transactions are sent while these integrations are absent.
+
+Dashboard integration checks verify migration access, source detail access and deployment-origin configuration. They do not establish Clerk end-to-end sign-in, production RLS correctness, delivery success or payment settlement. Rehearse those against your real configured services before enabling sales. Bounded request bodies protect commerce endpoints. Production uses an atomic Supabase quota shared across replicas (migration 005); development uses process quotas. Client IP headers are ignored unless explicitly configured as trusted. Configure your ingress to overwrite the selected header, and add edge limits for application-wide traffic.
+
+Before launch, verify: customer sign-in → configured SKU/color → reviewed total/policies → one stored order on retry → notification delivery → recorded real payment → printing/quality check → pickup → completed order → verified review. Test declined/failed notifications, expired permissions, source outages, changed prices, unavailable colors, cancellation requests and concurrent admin updates. Keep sales disabled until this rehearsal passes.
+
+## Cash-on-delivery launch checklist
+
+Implemented: address collection, supported-city selection and server validation, server-owned flat delivery fee, immutable address/fee snapshots, customer invoice display, admin delivery address and dispatch tracking. Apply `004-delivery.sql` and `005-launch-operations.sql` after migrations 001–003 before dispatching orders.
+
+In Dashboard → Sales & fulfillment setup, select **Cash on delivery**, choose **All Nepal** (or enter selected delivery cities), an explicit delivery fee in NPR minor units (100 = NPR 1; 0 = free), delivery instructions, a support phone and the real policy text. Fees are added once per order after product tax; the fee is not included in the configured product tax calculation. Confirm this matches the business's accounting requirements before launch. Existing pickup orders retain their original terms.
+
+Delivery workflow: received → confirmed → queued → printing → quality check → ready → dispatched → completed. The dashboard shows the delivery address and phone. Arrange dispatch manually with your chosen courier. Record collected cash with a receipt/reference before completion; dispatch does not mark an order paid. Online payments, including eSewa and Khalti, are deferred.
+
+### Notification scheduling
+
+A scheduler can call `POST /api/studio/notifications/dispatch` (GET is also supported) with `Authorization: Bearer <ORDER_NOTIFICATION_CRON_SECRET>`. Use a separate random secret of at least 32 characters, configured only on the server and scheduler. The existing webhook URL/secret still configure the delivery adapter. Each call handles at most five events with idempotency keys, atomic claims, stale-lock recovery and a maximum of five attempts. Admin manual dispatch remains available. No external schedule or delivery account is provisioned by this code.
+
+### Still required in the real environment
+
+- [ ] Configure Clerk login, Supabase credentials, administrator IDs and the production HTTPS origin.
+- [ ] Apply migrations 001–005 and verify customer ownership/RLS with separate accounts.
+- [ ] Enter actual business details, licensed SKUs, tested print profiles, colors, prices, tax, service cities, fees and policies.
+- [ ] Rehearse real registration/login, cart persistence, checkout, duplicate-submit recovery and invoice access.
+- [ ] Verify source listings/search and details on the deployment; fallback discovery is not exhaustive MakerWorld search.
+- [ ] Rehearse source outage, changed price/fee/policies, unsupported city, unavailable color, expired license and cancellation.
+- [ ] Rehearse admin assignments, quality checks, dispatch, collected cash, completion, refund and verified review.
+- [ ] Connect an email/SMS adapter and a scheduler; verify actual delivery, retries and idempotency.
+- [ ] Choose and rehearse manual courier dispatch, failed deliveries and cash reconciliation.
+- [ ] Configure hosting ingress rate limits, monitoring and database backups.
+- [ ] Run lint, tests and a production build; perform mobile and locale checks on the deployed site.
+- [ ] Enable sales only after the real purchase and delivery rehearsal passes.
+
+Automatic server PDF generation is not included; invoices support browser Print / Save as PDF. This checklist records deployment work, not completed live verification.
+
+## Current business draft and remaining launch work
+
+The new-admin form now prefills **Lit3D**, **Patan**, **cash on delivery**, and **All Nepal**. `Contact pending` and `contact@lit3d.example` are visibly non-operational placeholders. The draft can be saved, but sales cannot be enabled with a placeholder contact/email. No delivery fee, licensed inventory, real customer contact, business policies or prices have been fabricated. An administrator must enter those actual values. The database draft has not been saved remotely because service credentials are absent.
+
+Implemented and locally checked:
+
+- [x] Customer login integration and server-gated checkout; admin-only management controls and APIs.
+- [x] Live model discovery/detail integration with bounded fallback and explicit failure states.
+- [x] Persistent cart, SKU/color selection, server-owned pricing, quantity and capacity checks.
+- [x] Nationwide delivery address fields, district/city capture, Nepal-only validation and immutable fee/address/policy snapshots.
+- [x] Reload-safe checkout retries and server rejection of changed request contents.
+- [x] Paginated customer history and admin search/pagination across all orders.
+- [x] Production assignments, quality checks, dispatch, cash receipts, cancellation and refund recording (including refunds after completed delivery).
+- [x] Verified reviews, printable invoices and browser Save as PDF.
+- [x] Notification outbox, authenticated dispatch, failed-event requeue and idempotency keys. Email/SMS provider connection is deferred by the business.
+- [x] Shared production quota migration, monitoring endpoints, read-only launch verification and backup/migration commands.
+- [x] Local lint, automated tests and production build. These checks do not verify live account integration or actual fulfillment.
+
+Still pending externally:
+
+- [ ] Actual Clerk and Supabase account credentials, administrator identity, and an HTTPS deployment host/origin.
+- [ ] Apply migrations 001–005 against the real database and rehearse account ownership/RLS.
+- [ ] Replace placeholder contact/email; supply exact business details, delivery fee, licensed products, prices and actual policies.
+- [ ] Run the full customer/admin purchase, production, cash delivery, cancellation/refund and review rehearsal with real accounts.
+- [ ] Validate deployed source reliability; contest fallback is not exhaustive MakerWorld search.
+- [ ] Arrange nationwide courier handoff, delivery failures and cash reconciliation.
+- [ ] Configure an external scheduler/uptime monitor, edge limits and recurring backups, then verify a backup restore in staging.
+- [ ] Connect email/SMS later, as requested; eSewa/Khalti remain deferred. Online payments and automatic courier booking are not implemented.
+- [ ] Enable sales after the production rehearsal passes.
+
+### Operations commands
+
+`npm run launch:check -- --url https://YOUR-DEPLOYMENT` performs read-only liveness, authenticated readiness and live catalog checks. It reports missing account settings by key name without printing secrets. `GET /api/health` is public liveness only. `POST /api/health` requires the scheduler bearer secret and returns readiness booleans with 200 or 503; it reveals no customer data. It does not prove Clerk login, source access or notification delivery. Use the admin diagnostics for source and migration checks.
+
+A random scheduler credential has been generated locally in the ignored `.env.local`. Configure its deployment counterpart and scheduler privately. Schedule `POST /api/studio/maintenance` daily with that bearer credential to remove expired shared quota buckets. The notification dispatch endpoint still requires a real delivery adapter; it remains inactive while email/SMS is deferred.
+
+Set `SUPABASE_DATABASE_URL` privately for PostgreSQL CLI operations. `npm run migrate` uses installed `psql` to apply all migrations in order in a single transaction, stopping and rolling back on errors. `npm run backup -- /ABSOLUTE/PATH/OUTSIDE/REPO/backup.dump` uses installed `pg_dump` to create a private public-schema backup, refusing to overwrite an existing file. Backups include sensitive customer information; store them in your protected backup location. Actual migration, backup and restore execution are pending credentials. Reapply grants/migrations when restoring into staging and verify order history, invoices, policies, RLS and notification state before relying on the backup.
+
+### Latest local verification
+
+The production build was rehearsed locally: public liveness returned 200, live catalog discovery returned models through the available source/fallback, and model 13849 rendered real images and print profiles. At a 390px mobile viewport, the model page had no horizontal overflow; mobile navigation and Japanese locale switching worked. Anonymous checkout showed the sign-in gate, and login showed the explicit missing-Clerk setup state. The launch checker correctly exited with pending authentication/database/quota/sales readiness because account keys are missing. The migration command refused to connect without database credentials. These are local smoke results, not a completed production purchase or deployment rehearsal.
+
+### Default model ordering
+
+Source models can be added to cart through valid print profiles without a per-model approval list or studio SKU. Profile orders use the configured printing rates; curated SKU products retain their fixed prices and validation. Checkout still requires enabled sales, usable production data, server-verified positive pricing, delivery details and accepted policies. Adding an item to cart does not enable store sales.
+
+### Customer flow and variable delivery
+
+Customer account management is available at `/[locale]/account`. Signed-in customers can reuse contact details and delivery addresses from their own previous orders; no new customer information is stored in browser storage. Cart rows show verified quote amounts and profile-change links. Checkout recalculates location/weight delivery fees after a city is selected, and the server independently recalculates them before order insertion.
+
+Configure rate bands in Admin → Store setup → Delivery & payment. Each band has a city (or `*` fallback), maximum weight in grams and fee in paisa. Weight is source-profile grams × quantity plus the configured per-order packaging allowance. Exact-city bands take priority; unsupported cities/weights are rejected. Rate bands replace the existing flat fee. If no bands exist, the configured flat fee remains in effect. Enter actual courier tariffs and packaging allowance; the app does not book a courier or obtain live carrier quotes.

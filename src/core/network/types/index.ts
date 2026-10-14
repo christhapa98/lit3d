@@ -18,6 +18,7 @@ export interface RetryConfig {
 export type ResponseType = "json" | "text" | "blob" | "arrayBuffer" | "formData";
 
 export interface RequestOptions extends Omit<RequestInit, "body"> {
+  transport?: (url: string, init: RequestInit) => Promise<Response>;
   baseUrl?: string;
   params?: QueryParams;
   body?: unknown;

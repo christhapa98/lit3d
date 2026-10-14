@@ -167,8 +167,9 @@ export class HttpClient {
     }
 
     try {
-      const res = await fetch(fullUrl, {
-        ...options,
+      const { transport, ...fetchOptions } = options;
+      const res = await (transport ?? fetch)(fullUrl, {
+        ...fetchOptions,
         method,
         headers,
         body: bodyPayload,

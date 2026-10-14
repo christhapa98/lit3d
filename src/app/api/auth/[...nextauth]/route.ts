@@ -1,3 +1,2 @@
-import { handlers } from "@/core/auth";
-
-export const { GET, POST } = handlers;
+export async function GET(){return Response.json({code:"AUTH_MOVED_TO_CLERK"},{status:410});}
+export async function POST(){return Response.json({code:"AUTH_MOVED_TO_CLERK"},{status:410});}

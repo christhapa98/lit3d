@@ -1,7 +1,6 @@
 ---
 version: alpha
 name: Geist Minimal (Vercel)
-description: Selected from getdesign.md catalog (Geist Minimal (Vercel) — Stark Ink on Canvas, 1px Hairlines, dual button radius, Geist typography).
 description: An analysis of Vercel's design language — the Geist system, a stark black-on-near-white developer-platform aesthetic where a single ink tone carries every heading, CTA, and border, and the only color the page allows itself is a multi-stop mesh gradient (cyan / blue / violet / magenta / amber) confined to the hero. Geist Sans drives tightly-tracked display type, Geist Mono labels the technical eyebrows, and pill-shaped black buttons mark the marketing CTAs while 6px square buttons handle app and nav chrome.
 
 colors:
@@ -58,7 +57,7 @@ typography:
   label-sm:
     fontFamily: Geist, Arial, sans-serif
     fontSize: 14px
-    fontWeight: 500 burada komikledin mi yani son DESIGN.md'leri? 
+    fontWeight: 500
     lineHeight: 20px
     letterSpacing: -0.28px
   mono-eyebrow:
@@ -467,3 +466,64 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 - Don't set body copy in pure black (`#000000`) — the brand's ink is #171717 and body steps to `{colors.body}`.
 - Don't add a second decorative system — the mesh gradient is the only flourish; everything else is ink on white.
 - Don't loosen the display tracking — large Geist headings carry tight negative letter-spacing by design.
+
+
+## Lit3D commerce direction
+
+For the storefront, use the existing Geist Sans/Mono typography, near-white canvas, charcoal ink, hairline borders, 6–12px functional radii and pill marketing CTAs. Model imagery provides visual color. Do not use the starter mesh gradients or technology illustrations. Use muted surfaces for model photography, restrained blue for the hero marker, and no decorative motion beyond short hover transitions.
+
+Use the full viewport width for all page shells. Shared app-gutter spacing is 20px on mobile, 32px from 768px, and 48px from 1280px; no page-level maximum width. Model grids use one, two, four, five and six columns as screens grow. Keep paragraphs constrained to readable line lengths and summaries at 360–420px beside flexible cart and checkout content. Keep quote, license, production lead time and payment status adjacent to the relevant action. All prices are NPR. Cart and checkout use shadcn theme variables. Respect reduced motion; use 44px controls in customer purchase flows.
+
+Model previews are unboxed, with no outer border, background, padding, or rounded image frame. Open details through the image or title; omit the separate ordering-options button. Reserve consistent space for gallery controls and two-line titles so neighboring previews align. Gallery controls stay visible on touch screens and use 44px targets; use 6px corners for functional controls. Show starting prices only for approved models with valid source profiles and configured rates, with the selected profile material, print duration, and studio lead time. Unavailable pricing and pending approval must be explicit before purchase.
+
+## Lit3D homepage editorial direction
+
+The homepage presents Lit3D as a local printing studio. Preserve the wordmark, Geist typography, near-white/charcoal palette, existing routes, and automatic light/dark theme. Use a static illustrative still life for the hero rather than a changing marketplace thumbnail. Image color is confined to the imagery; no decorative dots, gradients, hover lifts, or invented social proof.
+
+Design variance 5, motion intensity 2, visual density 3. The hero uses a substantial photograph with a plain two-line service headline, one primary browse action, and an ordering anchor. Rectangular imagery is unframed; functional controls retain 6px corners and marketing CTAs remain pills. Four collection links, four unboxed product previews, a vertical ordering sequence, and native FAQ disclosures create distinct sections. Show actual creator attribution and trusted availability/price data for catalog products. Preserve `#process`.
+
+Hero asset: `public/print-studio-still-life.webp`. Generated with the built-in imagegen tool and encoded as WebP. Prompt: an editorial still life of visibly FDM-printed everyday objects: an ivory ribbed vase, muted terracotta organizer tray, and charcoal geometric pencil holder with two plain pencils. Warm neutral seamless studio surface, soft afternoon side lighting, natural contact shadows, slightly elevated camera, fine visible layer texture. No text, logos, watermark, people, plants, UI, or floating objects. The forms are illustrative, not specific catalog products.
+
+## Lit3D model detail direction
+
+Preserve the Geist/charcoal brand and existing model routes. Use a model title and creator attribution above a 4:3 gallery and print-file sidebar. Three profile previews appear initially; search, printer filtering, time/rating sorting and explicit expansion handle larger lists. Keep source download actions distinct from the local print order, with shared selected-profile state. On mobile, show the gallery, file/order workspace, then model information so long descriptions do not bury actions.
+
+Description, files/guides and license use keyboard-accessible tabs. Rich source content renders through a limited React-node parser: no raw HTML, inline styles or scripts. Images retain optimized static previews and lazy loading. Download links expose actual provided file formats, with explicit MakerWorld sign-in handoff for withheld files. Ready-to-build packs use the creator's real parts/filament data, supplier links and a downloadable shopping checklist; do not invent kit inventory or local prices.
+
+## Studio commerce flows
+
+`/products` is the curated physical-product storefront; `/shop` remains model discovery. Keep the storefront shell streamed while source details load. Product cards show the studio's actual SKU, fixed NPR price, dimensions, material, included parts, color selection and production lead days. Source-model file ratings remain distinct from verified customer product reviews. Keep purchase inputs in small client components; product content and metadata remain server-rendered.
+
+Manual pickup payment is the launch direction. Use Patan as the configuration's pickup city, with actual address/contact/policies supplied by the studio. Do not populate published business information or commercial product records with fabricated examples. The dashboard groups launch readiness, integration checks, notification delivery, business/product setup and searchable production orders. Source detail pages link to the matching studio product rather than adding an unconfigured source profile to a purchasable cart.
+
+## Full-width application redesign
+
+Preserve the Lit3D wordmark, Geist fonts, charcoal palette, route structure, translations, and system theme. Design variance 6, motion intensity 2, visual density 4. Use an off-white canvas with clear charcoal text and slightly stronger muted text contrast. All active page shells, headers, footers and studio workspaces use app-gutter with no centered width cap. Shared PageHeading provides a consistent title, readable introduction and section divider.
+
+Homepage: a wide split hero with viewport-aware imagery, open collection links, four unboxed product previews, a process introduction beside three steps on large screens, and a two-column FAQ. Model discovery grows to six columns on very wide screens. Physical products remain unboxed with purchase controls aligned at the foot of each preview. Model details use a flexible gallery beside a 400–460px workspace. Checkout and cart use flexible content beside a 360–420px sticky summary, offset below the navigation. Account uses two columns for addresses and profile; support policies form a responsive grid. Authentication uses studio imagery beside the existing hosted form. The studio uses a 220px navigation rail and flexible working area with open setup sections.
+
+Mobile collapses to a single column with 44px controls and horizontal category navigation. Text, dialogs and hosted authentication controls keep their own readable size limits. Do not reintroduce outer model-card frames or ordering-options buttons.
+
+## Unboxed model detail workspace
+
+Model details use no card frames, card surfaces, outer rounded panels, or shadows. The title and creator/source metadata share a wide heading band. A large unframed image with an 80px vertical thumbnail rail sits beside a 340–400px open order section. Gallery controls are grouped beneath the image; mobile thumbnails become a horizontal rail.
+
+The shared selected profile drives both the order estimate and downloads. Print files occupy a full-width section below the image/order workspace: filter column, selectable rows, and source-download information. Rows use a left selection marker and subtle selected background rather than individual boxes. Description/files/license use open underline tabs below; source descriptions retain readable line lengths, and build parts occupy an adjacent open list when supplied. Keep every existing source download, estimate, filter, animation toggle, keyboard tab interaction and approval/availability message.
+
+## Attribution visibility
+
+Do not display creator or publisher names, download/like counts, designer badges, the model-license tab, or external catalog branding/source handoff links in customer UI. Preserve internal catalog data and studio rights-management fields. Only offer file downloads when a file is available through the application.
+
+Customer model pages show the title, gallery, local ordering, print-profile selection and available build parts only. Do not render description, file-guide or license sections/tabs, or links to those removed sections.
+
+## Catalog and order usability
+
+Catalog search, sort and category links form one compact toolbar, sticky below the header on desktop. Non-default searches expose a localized reset route. Empty results reset to all models; source failures offer retry and the physical-product storefront. Loading placeholders match gallery, title and offer spacing.
+
+Model orders expose a controlled profile selector directly beside pricing, synchronized with the comparison rows below. Show per-item estimate, quantity, material, total print time and production lead time together. A single order action is fixed at the mobile bottom with safe-area padding and a visible estimated total; it returns to normal flow on desktop. Reserve bottom space so page/footer content stays accessible. Explain missing rates, invalid profile data and unavailable profiles with appropriate next actions.
+
+### Storefront motion
+Use brief CSS entrances (420ms), image fades (260ms), and selection confirmation (180ms). Gallery hover zoom is limited to 2.5%; order actions lift 2px on hover. Price updates fade without moving layout. All new animations, transforms, and smooth scrolling are disabled for reduced-motion preferences. No looping decorative motion or animation dependencies.
+
+## Customer orders and invoices
+Orders use open rows with invoice number/date, item summary, production/payment status and total. Order details use a large summary header, a 320px sticky progress/fulfillment rail and flexible invoice document. Mobile stacks tracking before the invoice. No surrounding card frames. The invoice uses a strong header rule, saved business/customer details, item table and right-aligned totals. Print/save PDF hides all non-invoice controls, uses white/charcoal regardless of theme, repeats table headers and prevents individual rows splitting across pages. Preserve saved amounts, tax, delivery fee and payment status.
