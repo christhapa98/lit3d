@@ -1,0 +1,26 @@
+"use client";
+
+import { cn } from "cn";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { CatalogImage } from "@/components/catalog-image";
+
+export function GalleryThumbnails({ images, selected, onSelect }: {
+  images: string[];
+  selected: number;
+  onSelect: (src: string) => void;
+}) {
+  const t = useTranslations("Store");
+  return (
+    <div className="flex gap-3 overflow-x-auto p-1 lg:max-h-[600px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto">
+      {images.map((src, index) => (
+        <Button key={src} type="button" variant="ghost" onClick={() => onSelect(src)}
+          aria-label={t("viewImage", { current: index + 1 })} aria-pressed={selected === index}
+          className={cn("relative size-16 shrink-0 overflow-hidden rounded-none p-0 transition-[opacity,box-shadow] duration-200 motion-reduce:transition-none lg:size-20",
+            selected === index ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : "opacity-55 hover:opacity-100")}>
+          <CatalogImage src={src} alt="" sizes="80px" className="object-cover" />
+        </Button>
+      ))}
+    </div>
+  );
+}
