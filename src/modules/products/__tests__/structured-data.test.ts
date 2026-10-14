@@ -1,0 +1,4 @@
+import { describe, expect, it } from "vitest";
+import { salesOffer } from "@/core/commerce/__tests__/sales-fixture";
+import { productStructuredData } from "@/modules/products/data/product-structured-data";
+describe("Product search metadata", () => { it("describes real SKU pricing as made-to-order without inventing inventory or reviews", () => { const data = JSON.parse(productStructuredData(salesOffer, null, "https://example.com/products")); expect(data.offers).toMatchObject({ price: "325.00", priceCurrency: "NPR", availability: "https://schema.org/PreOrder" }); expect(data.aggregateRating).toBeUndefined(); }); it("escapes executable closing tags in business-provided text", () => { expect(productStructuredData({ ...salesOffer, title: '</script><script>alert(1)</script>' }, null, "https://example.com")).not.toContain("</script>"); }); });
