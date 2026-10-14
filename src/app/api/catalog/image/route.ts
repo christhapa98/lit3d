@@ -1,0 +1,16 @@
+import { getImagePreview } from "@/core/commerce/image-preview";
+
+export async function GET(request: Request) {
+  const params = new URL(request.url).searchParams;
+  try {
+    const bytes = await getImagePreview(params.get("src") ?? "", Number(params.get("w")), Number(params.get("q")));
+    return new Response(bytes as BodyInit, { headers: {
+      "Content-Type": "image/webp",
+      "Cache-Control": "public, max-age=86400, s-maxage=604800",
+      "X-Content-Type-Options": "nosniff",
+    } });
+  } catch (error) {
+    return Response.json({ code: error instanceof Error && error.message === "INVALID_IMAGE" ? "INVALID_IMAGE" : "SOURCE_UNAVAILABLE" },
+      { status: error instanceof Error && error.message === "INVALID_IMAGE" ? 400 : 502 });
+  }
+}

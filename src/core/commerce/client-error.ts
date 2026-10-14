@@ -1,0 +1,7 @@
+import { HttpError } from "@/core/network";
+const codes = ["PRICING_NOT_CONFIGURED", "REQUEST_CHANGED", "DELIVERY_ADDRESS_REQUIRED", "DELIVERY_UNAVAILABLE", "REVIEW_NOT_ELIGIBLE", "REVIEW_EXISTS", "CHECKOUT_NOT_READY", "POLICIES_REQUIRED", "POLICIES_CHANGED", "ORDER_CHANGED", "PRODUCT_UNAVAILABLE", "CAPACITY_EXCEEDED", "PAYMENT_REFERENCE_REQUIRED", "PRODUCTION_DETAILS_REQUIRED", "CANCELLATION_UNAVAILABLE", "NOTIFICATIONS_NOT_CONFIGURED", "RATE_LIMITED", "PAYLOAD_TOO_LARGE", "SETUP_REQUIRED", "UNAUTHORIZED", "PROFILE_UNAVAILABLE", "LICENSE_REQUIRED", "SOURCE_UNAVAILABLE", "INVALID_ESTIMATE", "INVALID_ORDER", "ADMIN_REQUIRED", "DATABASE_ERROR", "PRICE_CHANGED", "NOT_FOUND"];
+export function errorCode(error: unknown) {
+    if (error instanceof HttpError && error.data && typeof error.data === "object" && "code" in error.data && typeof error.data.code === "string" && codes.includes(error.data.code))
+        return error.data.code;
+    return "UNAVAILABLE";
+}
