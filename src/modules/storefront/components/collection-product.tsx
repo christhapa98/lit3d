@@ -5,7 +5,8 @@ import { Link } from "@/core/i18n/routing";
 import { ProductOffer } from "@/components/product-offer";
 import type { ModelSummary } from "@/core/commerce/types";
 
-export async function CollectionProduct({ model }: { model: ModelSummary }) {
+/** `children` replaces the price area, e.g. a streamed offer. */
+export function CollectionProduct({ model, children }: { model: ModelSummary; children?: React.ReactNode }) {
   return (
     <article className="min-w-0">
       <Link prefetch={false} href={`/models/${model.id}`} className="group block focus-visible:outline-2 focus-visible:outline-ring">
@@ -20,7 +21,7 @@ export async function CollectionProduct({ model }: { model: ModelSummary }) {
           <ArrowUpRight aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground" />
         </div>
       </Link>
-      <div className="mt-3 space-y-3"><ProductOffer offer={model.offer} /></div>
+      <div className="mt-3 space-y-3">{children ?? <ProductOffer offer={model.offer} />}</div>
     </article>
   );
 }

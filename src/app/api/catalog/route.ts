@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCatalog } from "@/core/commerce/catalog-service";
+import { withServerTiming } from "@/core/lib/server-timing";
 
-export async function GET(request: Request) {
+async function handler(request: Request) {
   const { searchParams } = new URL(request.url);
   const keyword = searchParams.get("q") || "";
   const sort = searchParams.get("sort") || "score";
@@ -18,3 +19,5 @@ export async function GET(request: Request) {
     return NextResponse.json({ models: [], total: 0 }, { status: 500 });
   }
 }
+
+export const GET = withServerTiming(handler);

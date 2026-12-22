@@ -1,6 +1,9 @@
 import "server-only";
 // Next.js already installs Sharp for its image optimizer; reuse that runtime.
 import sharp from "sharp";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { apiClient } from "@/core/network";
 import { axiosGet } from "@/core/network/http/axios-get";
 import { safeImage } from "@/core/commerce/makerworld-mapper";
@@ -13,6 +16,38 @@ const requests = new Map<string, Promise<Uint8Array>>();
 const sources = new Map<string, { data: ArrayBuffer; expires: number }>();
 const downloads = new Map<string, Promise<ArrayBuffer>>();
 let sourceBytes = 0;
+
+// Encoded previews also go to disk so a restart or redeploy does not re-run Sharp.
+// On by default in production (point IMAGE_CACHE_DIR at the mounted .next/cache volume); off in tests.
+function diskDir() {
+  if (process.env.IMAGE_CACHE_DIR) return process.env.IMAGE_CACHE_DIR;
+  return process.env.NODE_ENV === "production" ? path.join(process.cwd(), ".next", "cache", "lit3d-previews") : null;
+}
+function diskPath(key: string) {
+  const dir = diskDir();
+  if (!dir) return null;
+  const hash = createHash("sha256").update(key).digest("hex");
+  return path.join(dir, hash.slice(0, 2), `${hash}.webp`);
+}
+async function readDisk(key: string) {
+  const file = diskPath(key);
+  if (!file) return null;
+  try {
+    // Re-encode after 30 days so source image changes eventually show.
+    if (Date.now() - (await stat(file)).mtimeMs > 30 * 24 * 60 * 60 * 1000) return null;
+    return new Uint8Array(await readFile(file));
+  } catch { return null; }
+}
+async function writeDisk(key: string, bytes: Uint8Array) {
+  const file = diskPath(key);
+  if (!file) return;
+  try {
+    await mkdir(path.dirname(file), { recursive: true });
+    const temp = `${file}.${process.pid}.tmp`;
+    await writeFile(temp, bytes);
+    await rename(temp, file);
+  } catch { /* Disk cache is best-effort. */ }
+}
 
 function imageSource(source: string) {
   const cached = sources.get(source);
@@ -54,10 +89,14 @@ export async function getImagePreview(src: string, width: number, quality: numbe
   const pending = requests.get(key);
   if (pending) return pending;
   const request = (async () => {
-    const data = await imageSource(input.source);
-    const bytes = new Uint8Array(await sharp(Buffer.from(data), {
-      animated: false, limitInputPixels: 25_000_000,
-    }).resize({ width: input.width, withoutEnlargement: true }).webp({ quality: input.quality }).toBuffer());
+    let bytes = await readDisk(key);
+    if (!bytes) {
+      const data = await imageSource(input.source);
+      bytes = new Uint8Array(await sharp(Buffer.from(data), {
+        animated: false, limitInputPixels: 25_000_000,
+      }).resize({ width: input.width, withoutEnlargement: true }).webp({ quality: input.quality }).toBuffer());
+      void writeDisk(key, bytes);
+    }
     const previous = previews.get(key);
     if (previous) previewBytes -= previous.bytes.byteLength;
     previews.delete(key);

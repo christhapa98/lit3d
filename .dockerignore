@@ -1,0 +1,13 @@
+.git
+.github
+.husky
+.next
+node_modules
+coverage
+*.tsbuildinfo
+.DS_Store
+.env*
+!.env.example
+deploy/*.md
+Dockerfile
+compose.yaml

@@ -5,6 +5,8 @@ import { adminDatabase } from "@/core/supabase/server";
 import { settingsSchema } from "@/core/commerce/settings-schema";
 import { orderTransitions } from "@/core/commerce/order-transitions";
 import { getModel } from "@/core/commerce/makerworld";
+import { invalidateSettings } from "@/core/commerce/settings";
+import { mapLimit } from "@/core/lib/map-limit";
 import { isOfferAvailable } from "@/core/commerce/storefront-settings";
 import { productionSchema } from "@/core/commerce/production-schema";
 import type { Order } from "@/core/commerce/types";
@@ -33,15 +35,16 @@ export async function saveSettings(raw: unknown) {
     if (value.commerce?.enabled) {
         const active = value.commerce.offers.filter(offer => offer.active);
         if (active.some(offer => !isOfferAvailable(offer, value.approvedModelIds))) throw new Error("LICENSE_REQUIRED");
-        for (const offer of active) {
+        await mapLimit(active, 6, async offer => {
             const model = await getModel(offer.modelId);
             const profile = model.profiles.find(profile => profile.id === offer.profileId);
             if (!profile || profile.seconds <= 0 || profile.grams <= 0 || !profile.materials.includes(offer.material)) throw new Error("PRODUCT_UNAVAILABLE");
-        }
+        });
     }
     const { error } = await adminDatabase().from("business_settings").upsert({ id: "store", value });
     if (error)
         throw new Error("DATABASE_ERROR");
+    invalidateSettings();
     return { saved: true };
 }
 const updateSchema = z.object({ id: z.uuid(), status: z.enum(["received", "confirmed", "queued", "printing", "quality_check", "ready", "dispatched", "completed", "cancelled"]), payment_status: z.enum(["unpaid", "paid", "refunded"]), revision: z.number().int().nonnegative().optional(), production: productionSchema.optional() });

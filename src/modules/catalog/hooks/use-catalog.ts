@@ -24,7 +24,7 @@ export function useCatalog(initialPage: CatalogPage, keyword: string, sort: stri
     if (!sentinel || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
     const observer = new IntersectionObserver(entries => {
       if (entries[0]?.isIntersecting) loadMore();
-    }, { rootMargin: "200px" });
+    }, { rootMargin: "800px 0px" });
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [loadMore, hasNextPage, isFetchingNextPage, isFetchNextPageError]);

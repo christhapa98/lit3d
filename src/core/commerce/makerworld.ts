@@ -4,21 +4,36 @@ import { axiosGet } from "@/core/network/http/axios-get";
 import { apiClient, HttpError } from "@/core/network";
 import { bootstrapBuildId, nextDataPath, pageBuildId, pageDataProps } from "@/core/commerce/makerworld-page-data";
 import { mapDetail, mapListings, parsePage } from "@/core/commerce/makerworld-mapper";
+import { sharedCache } from "@/core/lib/shared-cache";
+import { timed } from "@/core/lib/server-timing";
+import type { ModelDetail } from "@/core/commerce/types";
 export class SourceError extends Error {
     constructor() { super("SOURCE_UNAVAILABLE"); }
 }
 const origin = () => process.env.MAKERWORLD_ORIGIN || "https://makerworld.com";
-const discoverBuild = cache(async () => {
-    const { data } = await apiClient.get<string>(`${origin()}/en`, { responseType: "text", timeoutMs: 5000, retries: 0, headers: { Accept: "text/html" }, transport: axiosGet });
-    return pageBuildId(data);
-});
+// Last known-good Next build ID. Survives across requests so a MakerWorld deploy costs one 404, not one per request.
+let knownBuild: { id: string; expiresAt: number } | null = null;
+let buildRequest: Promise<string> | null = null;
+function currentBuild() {
+    return knownBuild && knownBuild.expiresAt > Date.now() ? knownBuild.id : process.env.MAKERWORLD_BUILD_ID || bootstrapBuildId;
+}
+function discoverBuild() {
+    if (!buildRequest) buildRequest = timed("makerworld-build", () => apiClient.get<string>(`${origin()}/en`, { responseType: "text", timeoutMs: 5000, retries: 0, headers: { Accept: "text/html" }, transport: axiosGet }))
+        .then(({ data }) => {
+            const id = pageBuildId(data);
+            knownBuild = { id, expiresAt: Date.now() + 6 * 60 * 60 * 1000 };
+            return id;
+        })
+        .finally(() => { buildRequest = null; });
+    return buildRequest;
+}
 async function jsonPage(path: string, build: string) {
-    const { data } = await apiClient.get<unknown>(`${origin()}${nextDataPath(build, path)}`, { timeoutMs: 5000, retries: 0, transport: axiosGet });
+    const { data } = await timed("makerworld-data", () => apiClient.get<unknown>(`${origin()}${nextDataPath(build, path)}`, { timeoutMs: 5000, retries: 0, transport: axiosGet }));
     return pageDataProps(data);
 }
 async function page(path: string) {
     try {
-        const build = process.env.MAKERWORLD_BUILD_ID || bootstrapBuildId;
+        const build = currentBuild();
         try {
             return await jsonPage(path, build);
         } catch (error) {
@@ -31,7 +46,7 @@ async function page(path: string) {
     } catch (error) {
         if (error instanceof HttpError && [401, 403, 429].includes(error.status)) throw new SourceError();
         try {
-            const { data } = await apiClient.get<string>(`${origin()}${path}`, { responseType: "text", timeoutMs: 5000, retries: 0, headers: { Accept: "text/html" }, transport: axiosGet });
+            const { data } = await timed("makerworld-html", () => apiClient.get<string>(`${origin()}${path}`, { responseType: "text", timeoutMs: 5000, retries: 0, headers: { Accept: "text/html" }, transport: axiosGet }));
             return parsePage(data);
         } catch {
             throw new SourceError();
@@ -94,6 +109,8 @@ export function _resetCatalogCache() {
     queryRequests.clear();
     cloudRequest = null;
     blockedUntil = 0;
+    knownBuild = null;
+    buildRequest = null;
 }
 
 async function loadCloudCatalog(): Promise<Record<string, unknown>[]> {
@@ -104,10 +121,10 @@ async function loadCloudCatalog(): Promise<Record<string, unknown>[]> {
     const offsets = [0, 20, 40, 60, 80, 100, 120, 140];
     const responses = await Promise.all(
         offsets.map(offset =>
-            apiClient.get<{ hits?: Array<{ hotDesigns?: unknown[]; awardedDesigns?: unknown[] }> }>(
+            timed("bambu-contests", () => apiClient.get<{ hits?: Array<{ hotDesigns?: unknown[]; awardedDesigns?: unknown[] }> }>(
                 `https://api.bambulab.com/v1/design-service/contest/list?offset=${offset}`,
                 { timeoutMs: 6000, retries: 0, transport: axiosGet }
-            ).catch(() => null)
+            )).catch(() => null)
         )
     );
     const seen = new Set<string>();
@@ -189,25 +206,49 @@ async function getCloudModels(keyword = "", sort = "score", offset = 0) {
     return mapListings({ designs: filtered.slice(safeOffset, safeOffset + 20), total: filtered.length });
 }
 
+function detailFrom(raw: unknown, id: string) {
+    const model = mapDetail(raw);
+    if (model.id !== id)
+        throw new SourceError();
+    return model;
+}
+
+/** Start `second` only when `first` is slow or fails; resolve with whichever succeeds first. */
+function hedged<T>(first: () => Promise<T>, second: () => Promise<T>, delayMs: number): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+        let pending = 2, started = false, done = false;
+        const fail = (error: unknown) => { if (--pending === 0 && !done) reject(error); else startSecond(); };
+        const win = (value: T) => { if (!done) { done = true; resolve(value); } };
+        const startSecond = () => { if (started || done) return; started = true; clearTimeout(timer); second().then(win, fail); };
+        const timer = setTimeout(startSecond, delayMs);
+        first().then(win, fail);
+    });
+}
+
+async function fetchModelDetail(id: string): Promise<ModelDetail> {
+    try {
+        return await hedged(
+            () => timed("bambu-design", () => apiClient.get<unknown>(`https://api.bambulab.com/v1/design-service/design/${id}`, { timeoutMs: 6000, retries: 0, transport: axiosGet })).then(({ data }) => detailFrom(data, id)),
+            () => timed("makerworld-design", () => apiClient.get<unknown>(`${origin()}/api/v1/design-service/design/${id}`, { timeoutMs: 6000, retries: 0, transport: axiosGet })).then(({ data }) => detailFrom(data, id)),
+            1500,
+        );
+    } catch {
+        try {
+            return detailFrom((await page(`/en/models/${id}`)).design, id);
+        } catch {
+            throw new SourceError();
+        }
+    }
+}
+
+// Model details change rarely: keep them for an hour across requests (survives restarts via the .next/cache volume).
+const sharedModel = sharedCache(fetchModelDetail, ["makerworld-model-v1"], { revalidate: 60 * 60, tags: id => ["models", `model:${id}`] });
+
 export const getModel = cache(async (id: string) => {
     if (!/^\d{1,12}$/.test(id))
         throw new SourceError();
-    let raw: unknown;
     try {
-        raw = (await apiClient.get<unknown>(`https://api.bambulab.com/v1/design-service/design/${id}`, { timeoutMs: 12000, retries: 1, transport: axiosGet })).data;
-    } catch {
-        try {
-            const origin = process.env.MAKERWORLD_ORIGIN || "https://makerworld.com";
-            raw = (await apiClient.get<unknown>(`${origin}/api/v1/design-service/design/${id}`, { timeoutMs: 12000, retries: 0, transport: axiosGet })).data;
-        } catch {
-            raw = (await page(`/en/models/${id}`)).design;
-        }
-    }
-    try {
-        const model = mapDetail(raw);
-        if (model.id !== id)
-            throw new Error();
-        return model;
+        return await sharedModel(id);
     } catch {
         throw new SourceError();
     }

@@ -1,4 +1,4 @@
-export type QueuedSocketMessage = string | ArrayBufferLike | Blob | ArrayBufferView;
+export type QueuedSocketMessage = string | ArrayBuffer | Blob | ArrayBufferView<ArrayBuffer>;
 
 export class MessageQueue {
   private queue: QueuedSocketMessage[] = [];

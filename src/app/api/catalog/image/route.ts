@@ -1,9 +1,10 @@
 import { getImagePreview } from "@/core/commerce/image-preview";
+import { timed, withServerTiming } from "@/core/lib/server-timing";
 
-export async function GET(request: Request) {
+async function handler(request: Request) {
   const params = new URL(request.url).searchParams;
   try {
-    const bytes = await getImagePreview(params.get("src") ?? "", Number(params.get("w")), Number(params.get("q")));
+    const bytes = await timed("preview", () => getImagePreview(params.get("src") ?? "", Number(params.get("w")), Number(params.get("q"))));
     return new Response(bytes as BodyInit, { headers: {
       "Content-Type": "image/webp",
       "Cache-Control": "public, max-age=86400, s-maxage=604800",
@@ -14,3 +15,5 @@ export async function GET(request: Request) {
       { status: error instanceof Error && error.message === "INVALID_IMAGE" ? 400 : 502 });
   }
 }
+
+export const GET = withServerTiming(handler);

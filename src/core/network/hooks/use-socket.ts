@@ -81,7 +81,7 @@ export function useSocket(
     };
   }, [url, connect, disconnect]);
 
-  const send = useCallback((data: string | object | ArrayBufferLike | Blob | ArrayBufferView) => {
+  const send = useCallback((data: string | object | ArrayBuffer | Blob | ArrayBufferView<ArrayBuffer>) => {
     clientRef.current?.send(data);
   }, []);
 

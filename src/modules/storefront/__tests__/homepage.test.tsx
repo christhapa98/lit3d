@@ -51,6 +51,12 @@ describe("Studio homepage", () => {
     expect(screen.queryByText("By Independent maker")).toBeNull();
     expect(screen.getByText("Awaiting print approval")).toBeTruthy();
   });
+  it("renders a streamed price slot in place of the listing offer", async () => {
+    const model = { id: "12", title: "Desk tray", slug: "tray", creator: "Maker", image: null, downloads: 10, likes: 2, offer: { configured: true, approved: false } };
+    render(<NextIntlClientProvider locale="en" messages={en}>{CollectionProduct({ model, children: <p>Streamed price</p> })}</NextIntlClientProvider>);
+    expect(screen.getByText("Streamed price")).toBeTruthy();
+    expect(screen.queryByText("Awaiting print approval")).toBeNull();
+  });
   it("explains review and fulfillment before production", async () => {
     const { container } = render(await ProcessSection());
     expect(container.querySelector("#process")).toBeTruthy();

@@ -4,6 +4,7 @@ import { getSettings } from "@/core/commerce/settings";
 import { estimate } from "@/core/commerce/pricing";
 import type { BusinessSettings } from "@/core/commerce/settings-schema";
 import type { CatalogOffer, ModelDetail } from "@/core/commerce/types";
+import { within } from "@/core/lib/within";
 
 export function catalogOffer(model: ModelDetail, settings: BusinessSettings): CatalogOffer {
   const approved = true;
@@ -27,25 +28,27 @@ export function catalogOffer(model: ModelDetail, settings: BusinessSettings): Ca
   return offer;
 }
 
-export async function getCatalog(keyword = "", sort = "score", offset = 0, limit?: number) {
+// A slow detail fetch must not hold the listing page. It keeps running and warms the model cache.
+const enrichBudgetMs = Number(process.env.CATALOG_PRICE_BUDGET_MS) || 1500;
+
+/** Starting price for one model, or a price-less offer when details are unavailable. */
+export async function modelOffer(id: string, settings: BusinessSettings | null, budgetMs = enrichBudgetMs): Promise<CatalogOffer> {
+  const offer: CatalogOffer = { approved: true, configured: settings !== null };
+  if (!settings) return offer;
+  const detail = await within(getModel(id), budgetMs, null);
+  return detail ? catalogOffer(detail, settings) : offer;
+}
+
+export async function getCatalog(keyword = "", sort = "score", offset = 0, limit?: number, enrich = true) {
   const [result, settings] = await Promise.all([
     getModels(keyword, sort, offset),
     getSettings().catch(() => null),
   ]);
   const models = limit === undefined ? result.models : result.models.slice(0, limit);
-  const enriched = [];
-  // Bound profile enrichment requests for default-orderable models.
-  for (let index = 0; index < models.length; index += 4) {
-    const batch = await Promise.all(models.slice(index, index + 4).map(async model => {
-      const approved = true;
-      let offer: CatalogOffer = { approved, configured: settings !== null };
-      if (approved && settings && index < 4) {
-        const detail = await getModel(model.id).catch(() => null);
-        if (detail) offer = catalogOffer(detail, settings);
-      }
-      return { ...model, offer };
-    }));
-    enriched.push(...batch);
-  }
+  // Price the first few cards of each page; the rest show listing data only.
+  const enriched = await Promise.all(models.map(async (model, index) => ({
+    ...model,
+    offer: enrich && index < 4 ? await modelOffer(model.id, settings) : { approved: true, configured: settings !== null } satisfies CatalogOffer,
+  })));
   return { ...result, models: enriched };
 }

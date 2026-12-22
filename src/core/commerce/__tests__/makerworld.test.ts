@@ -238,3 +238,55 @@ describe("Catalog request reuse", () => {
     expect((await getModels()).models[0].title).toBe("Recovered");
   });
 });
+
+describe("Model detail sources", () => {
+  beforeEach(() => { vi.restoreAllMocks(); _resetCatalogCache(); });
+  const detail = { id: 777, title: "Hinge", instances: [{ id: 1, title: "PLA", prediction: 600, weight: 10 }] };
+
+  it("uses the MakerWorld API at once when the Bambu API fails", async () => {
+    const get = vi.spyOn(apiClient, "get").mockImplementation(async url => {
+      if (url.startsWith("https://api.bambulab.com")) throw new HttpError("Down", 503, "Unavailable");
+      if (url.includes("/api/v1/design-service/design/777")) return mockApiResponse(detail);
+      throw new Error("unexpected");
+    });
+    expect((await getModel("777")).title).toBe("Hinge");
+    expect(get.mock.calls.some(([url]) => url.includes("/_next/data/"))).toBe(false);
+  });
+
+  it("does not start the second source when the first answers quickly", async () => {
+    const get = vi.spyOn(apiClient, "get").mockImplementation(async url => {
+      if (url.startsWith("https://api.bambulab.com")) return mockApiResponse(detail);
+      throw new Error("unexpected");
+    });
+    await getModel("777");
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects a mismatched record from one source and uses the other", async () => {
+    vi.spyOn(apiClient, "get").mockImplementation(async url => {
+      if (url.startsWith("https://api.bambulab.com")) return mockApiResponse({ ...detail, id: 1 });
+      if (url.includes("/api/v1/design-service/design/777")) return mockApiResponse(detail);
+      throw new Error("unexpected");
+    });
+    expect((await getModel("777")).id).toBe("777");
+  });
+});
+
+describe("MakerWorld build discovery", () => {
+  beforeEach(() => { vi.restoreAllMocks(); _resetCatalogCache(); });
+
+  it("remembers a discovered build so later requests skip the stale 404", async () => {
+    const get = vi.spyOn(apiClient, "get").mockImplementation(async (url: string) => {
+      if (url.includes("/_next/data/fresh-build/")) return mockApiResponse({ pageProps: { designs: [{ id: 12, title: "Tray" }], total: 1 } });
+      if (url.includes("/_next/data/")) throw new HttpError("Missing", 404, "Not Found");
+      if (url.endsWith("/en")) return mockApiResponse('<script id="__NEXT_DATA__" type="application/json">{"buildId":"fresh-build"}</script>');
+      throw new Error("unexpected");
+    });
+    await getModels("tray");
+    await getModels("hinge");
+    const stale = get.mock.calls.filter(([url]) => url.includes("/_next/data/") && !url.includes("fresh-build"));
+    const html = get.mock.calls.filter(([url]) => url.endsWith("/en"));
+    expect(stale).toHaveLength(1);
+    expect(html).toHaveLength(1);
+  });
+});

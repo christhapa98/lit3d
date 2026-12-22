@@ -66,3 +66,22 @@ describe("Efficient animated image previews", () => {
     expect((await GET(new Request(`http://localhost/api/catalog/image?${params}`))).status).toBe(502);
   });
 });
+
+describe("Preview disk cache", () => {
+  it("serves an encoded preview from disk after a restart without re-downloading", async () => {
+    const { mkdtemp } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const path = await import("node:path");
+    vi.stubEnv("IMAGE_CACHE_DIR", await mkdtemp(path.join(tmpdir(), "lit3d-previews-")));
+    const src = source("disk");
+    const first = await getImagePreview(src, 32, 60);
+    await vi.waitFor(async () => {
+      vi.resetModules();
+      const fresh = await import("@/core/commerce/image-preview");
+      mocks.get.mockClear();
+      expect(Array.from(await fresh.getImagePreview(src, 32, 60))).toEqual(Array.from(first));
+      expect(mocks.get).not.toHaveBeenCalled();
+    });
+    vi.unstubAllEnvs();
+  });
+});

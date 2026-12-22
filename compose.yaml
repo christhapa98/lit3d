@@ -1,0 +1,38 @@
+# Single-VPS deploy: Next.js app behind an Nginx cache.
+#   docker compose --env-file .env.production up -d --build
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+    env_file: .env.production
+    environment:
+      # Nginx overwrites X-Real-IP, so the app may trust it for rate limits.
+      TRUSTED_CLIENT_IP_HEADER: x-real-ip
+    volumes:
+      - next-cache:/app/.next/cache
+    restart: unless-stopped
+    expose:
+      - "3000"
+    # Keep Sharp + Node within budget on a small VPS. Raise with the VPS size.
+    mem_limit: 1g
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - nginx-cache:/var/cache/nginx/lit3d
+    restart: unless-stopped
+
+volumes:
+  next-cache:
+  nginx-cache:

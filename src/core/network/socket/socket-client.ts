@@ -99,7 +99,7 @@ export class SocketClient {
     }
   }
 
-  public send(data: string | object | ArrayBufferLike | Blob | ArrayBufferView): void {
+  public send(data: string | object | ArrayBuffer | Blob | ArrayBufferView<ArrayBuffer>): void {
     const payload = typeof data === "object" && !(data instanceof Blob || data instanceof ArrayBuffer)
       ? JSON.stringify(data)
       : data;
