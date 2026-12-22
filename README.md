@@ -34,21 +34,16 @@ Official setup references:
 
 Sign in as an authorized administrator and open `/en/dashboard` to configure your actual business identity, NPR pricing rates, pickup address, production lead days, and commercial model approvals. No example rates are silently applied. Product ordering stays disabled until sales configuration is complete. Commercial approvals store model IDs only, not product data. Each approved ID must be covered by your actual commercial printing rights.
 
-## MakerWorld integration status
+## Catalog source (Bambu Lab API)
 
-Public page data and script bundles were inspected on October 11, 2026:
+All catalog data comes from the Bambu Lab API (`https://api.bambulab.com/v1/design-service`). The MakerWorld website is never fetched:
 
-- Homepage JSON: `/_next/data/{buildId}/en.json`; `pageProps.v2Props.foryouData.hits[].design`.
-- Search JSON: `/_next/data/{buildId}/en/search/models.json?keyword=...&orderBy=...`; `pageProps.designs`, `total`.
-- Next data build ID uses `MAKERWORLD_BUILD_ID` or the supplied bootstrap ID, and discovers the current ID from page HTML on HTTP 404. Source HTML remains a fallback.
-- Details: `/api/v1/design-service/design/{id}` returns a full design object when accessible, with a fallback to `/en/models/{id}` page data.
-- Profiles: `instances[]`, with `prediction` in seconds, `weight` in grams, materials and printer/plate metadata.
+- Listings: `/contest/list?offset=...` (8 pages, merged and de-duplicated), then filtered and sorted in the app.
+- Details: `/design/{id}`; profiles come from `instances[]`, with `prediction` in seconds, `weight` in grams, materials and printer/plate metadata.
 
-**MakerWorld website listing endpoints remain blocked in this environment.** Public contest discovery supplies a bounded live catalog fallback; detail access works through the Bambu API. Model details now work through Axios HTTP/2 and were verified in the production app, including source images and print profiles. Homepage/search HTML and the supplied Next data JSON URLs return HTTP 403 from curl and Node HTTP/2, even with standard Next navigation headers. Axios 1.20.0 was also tested using both HTTP/1 and HTTP/2: homepage/search remain 403 and direct detail returns 200. The in-app browser JSON tab was separately verified working. The successful browser request includes Cloudflare session cookies; those are not copied into the app. These are internal endpoints; no public supported API was verified. If both listing sources fail, the catalog displays a source-error state rather than inventing products.
+If the Bambu API fails, the catalog displays a source-error state rather than inventing products. Model pages still link to `makerworld.com/en/models/{id}` for attribution.
 
-`MAKERWORLD_ORIGIN` optionally points to an **authorized gateway you operate**, serving original source HTML/JSON at the same fixed `/_next/data/...`, `/en/...` and `/api/v1/design-service/design/...` paths. It is a server deployment setting, never user-controlled. This repository does not supply such a gateway, automate challenges, forward browsing sessions, or promise anti-bot bypass. Validate source access and permission before enabling production use.
-
-Discovery uses paginated/infinite loading and bounded caching. The fallback searches the available contest-derived catalog; it is not an exhaustive search of all MakerWorld designs. Images use approved MakerWorld CDN hosts; display/reuse permissions still depend on the source and creator's terms.
+Discovery uses paginated/infinite loading and bounded caching. Search covers the contest-derived catalog; it is not an exhaustive search of all MakerWorld designs. Images use approved MakerWorld CDN hosts; display/reuse permissions still depend on the source and creator's terms.
 
 ## Orders and invoices
 

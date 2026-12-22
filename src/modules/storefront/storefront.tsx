@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
-import { StoreShell } from "@/components/store-shell";
 import { StoreHero } from "@/modules/storefront/components/store-hero";
 import { CollectionNavigation } from "@/modules/storefront/components/collection-navigation";
 import { FeaturedCollection } from "@/modules/storefront/components/featured-collection";
@@ -9,10 +7,9 @@ import { CollectionSkeleton } from "@/modules/storefront/components/collection-s
 import { ProcessSection } from "@/modules/storefront/components/process-section";
 import { OrderingFaq } from "@/modules/storefront/components/ordering-faq";
 
-export async function Storefront() {
-  await connection();
+export function Storefront() {
   return (
-    <StoreShell>
+    <>
       <StoreHero />
       <CollectionNavigation />
       <Suspense fallback={<CollectionSection><CollectionSkeleton /></CollectionSection>}>
@@ -20,6 +17,6 @@ export async function Storefront() {
       </Suspense>
       <ProcessSection />
       <OrderingFaq />
-    </StoreShell>
+    </>
   );
 }

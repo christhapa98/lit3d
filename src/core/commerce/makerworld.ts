@@ -1,81 +1,32 @@
 import "server-only";
 import { cache } from "react";
 import { axiosGet } from "@/core/network/http/axios-get";
-import { apiClient, HttpError } from "@/core/network";
-import { bootstrapBuildId, nextDataPath, pageBuildId, pageDataProps } from "@/core/commerce/makerworld-page-data";
-import { mapDetail, mapListings, parsePage } from "@/core/commerce/makerworld-mapper";
+import { apiClient } from "@/core/network";
+import { mapDetail, mapListings } from "@/core/commerce/makerworld-mapper";
 import { sharedCache } from "@/core/lib/shared-cache";
 import { timed } from "@/core/lib/server-timing";
 import type { ModelDetail } from "@/core/commerce/types";
 export class SourceError extends Error {
     constructor() { super("SOURCE_UNAVAILABLE"); }
 }
-const origin = () => process.env.MAKERWORLD_ORIGIN || "https://makerworld.com";
-// Last known-good Next build ID. Survives across requests so a MakerWorld deploy costs one 404, not one per request.
-let knownBuild: { id: string; expiresAt: number } | null = null;
-let buildRequest: Promise<string> | null = null;
-function currentBuild() {
-    return knownBuild && knownBuild.expiresAt > Date.now() ? knownBuild.id : process.env.MAKERWORLD_BUILD_ID || bootstrapBuildId;
-}
-function discoverBuild() {
-    if (!buildRequest) buildRequest = timed("makerworld-build", () => apiClient.get<string>(`${origin()}/en`, { responseType: "text", timeoutMs: 5000, retries: 0, headers: { Accept: "text/html" }, transport: axiosGet }))
-        .then(({ data }) => {
-            const id = pageBuildId(data);
-            knownBuild = { id, expiresAt: Date.now() + 6 * 60 * 60 * 1000 };
-            return id;
-        })
-        .finally(() => { buildRequest = null; });
-    return buildRequest;
-}
-async function jsonPage(path: string, build: string) {
-    const { data } = await timed("makerworld-data", () => apiClient.get<unknown>(`${origin()}${nextDataPath(build, path)}`, { timeoutMs: 5000, retries: 0, transport: axiosGet }));
-    return pageDataProps(data);
-}
-async function page(path: string) {
-    try {
-        const build = currentBuild();
-        try {
-            return await jsonPage(path, build);
-        } catch (error) {
-            // Next data URLs change on deployment. Refresh only for a missing build.
-            if (error instanceof HttpError && error.status === 404) {
-                return await jsonPage(path, await discoverBuild());
-            }
-            throw error;
-        }
-    } catch (error) {
-        if (error instanceof HttpError && [401, 403, 429].includes(error.status)) throw new SourceError();
-        try {
-            const { data } = await timed("makerworld-html", () => apiClient.get<string>(`${origin()}${path}`, { responseType: "text", timeoutMs: 5000, retries: 0, headers: { Accept: "text/html" }, transport: axiosGet }));
-            return parsePage(data);
-        } catch {
-            throw new SourceError();
-        }
-    }
-}
+// All catalog data comes from the Bambu Lab API. The MakerWorld website is never fetched.
+const bambuApi = "https://api.bambulab.com/v1/design-service";
 type Listings = ReturnType<typeof mapListings>;
 const queryCache = new Map<string, { result: Listings; expiresAt: number; staleUntil: number }>();
 const queryRequests = new Map<string, Promise<Listings>>();
-let blockedUntil = 0;
 
-async function loadModels(keyword: string, sort: string, offset: number): Promise<Listings> {
-    if (Date.now() < blockedUntil) return getCloudModels(keyword, sort, offset);
-    try {
-        const params: Record<string, string> = { keyword, orderBy: sort };
-        if (offset > 0) params.offset = String(offset);
-        const query = new URLSearchParams(params);
-        return mapListings(await page(keyword || sort !== "score" || offset > 0 ? `/en/search/models?${query}` : "/en"));
-    } catch {
-        // Avoid repeating a blocked website request for every search or page.
-        blockedUntil = Date.now() + 60 * 1000;
-        return getCloudModels(keyword, sort, offset);
-    }
-}
+// Listings shared across requests, workers and restarts (`.next/cache`), so a cold process or dev reload
+// serves the last good page at once instead of refetching the Bambu catalog. The in-memory map above stays as L1.
+const sharedListings = sharedCache(
+    (keyword: string, sort: string, offset: string) => getCloudModels(keyword, sort, Number(offset)),
+    ["bambu-listings-v1"],
+    { revalidate: 3 * 60, tags: () => ["listings"] },
+);
 
 function refreshModels(key: string, keyword: string, sort: string, offset: number) {
     const pending = queryRequests.get(key);
     if (pending) return pending;
-    const request = loadModels(keyword, sort, offset).then(result => {
+    const request = sharedListings(keyword, sort, String(offset)).then(result => {
         const now = Date.now();
         queryCache.delete(key);
         queryCache.set(key, { result, expiresAt: now + 3 * 60 * 1000, staleUntil: now + 15 * 60 * 1000 });
@@ -108,9 +59,6 @@ export function _resetCatalogCache() {
     queryCache.clear();
     queryRequests.clear();
     cloudRequest = null;
-    blockedUntil = 0;
-    knownBuild = null;
-    buildRequest = null;
 }
 
 async function loadCloudCatalog(): Promise<Record<string, unknown>[]> {
@@ -122,7 +70,7 @@ async function loadCloudCatalog(): Promise<Record<string, unknown>[]> {
     const responses = await Promise.all(
         offsets.map(offset =>
             timed("bambu-contests", () => apiClient.get<{ hits?: Array<{ hotDesigns?: unknown[]; awardedDesigns?: unknown[] }> }>(
-                `https://api.bambulab.com/v1/design-service/contest/list?offset=${offset}`,
+                `${bambuApi}/contest/list?offset=${offset}`,
                 { timeoutMs: 6000, retries: 0, transport: axiosGet }
             )).catch(() => null)
         )
@@ -213,31 +161,12 @@ function detailFrom(raw: unknown, id: string) {
     return model;
 }
 
-/** Start `second` only when `first` is slow or fails; resolve with whichever succeeds first. */
-function hedged<T>(first: () => Promise<T>, second: () => Promise<T>, delayMs: number): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-        let pending = 2, started = false, done = false;
-        const fail = (error: unknown) => { if (--pending === 0 && !done) reject(error); else startSecond(); };
-        const win = (value: T) => { if (!done) { done = true; resolve(value); } };
-        const startSecond = () => { if (started || done) return; started = true; clearTimeout(timer); second().then(win, fail); };
-        const timer = setTimeout(startSecond, delayMs);
-        first().then(win, fail);
-    });
-}
-
 async function fetchModelDetail(id: string): Promise<ModelDetail> {
     try {
-        return await hedged(
-            () => timed("bambu-design", () => apiClient.get<unknown>(`https://api.bambulab.com/v1/design-service/design/${id}`, { timeoutMs: 6000, retries: 0, transport: axiosGet })).then(({ data }) => detailFrom(data, id)),
-            () => timed("makerworld-design", () => apiClient.get<unknown>(`${origin()}/api/v1/design-service/design/${id}`, { timeoutMs: 6000, retries: 0, transport: axiosGet })).then(({ data }) => detailFrom(data, id)),
-            1500,
-        );
+        const { data } = await timed("bambu-design", () => apiClient.get<unknown>(`${bambuApi}/design/${id}`, { timeoutMs: 6000, retries: 0, transport: axiosGet }));
+        return detailFrom(data, id);
     } catch {
-        try {
-            return detailFrom((await page(`/en/models/${id}`)).design, id);
-        } catch {
-            throw new SourceError();
-        }
+        throw new SourceError();
     }
 }
 

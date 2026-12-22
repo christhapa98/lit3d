@@ -8,6 +8,22 @@ export function isGifImage(src: string) {
   catch { return false; }
 }
 
+// Bambu's image CDN resizes and re-encodes on its edge (`x-oss-process`), so browsers fetch a small WebP
+// straight from the CDN: a 2–4 MB source becomes ~10–60 KB, with no download or Sharp work on our server.
+// GIFs are excluded: the CDN keeps them animated (MBs), so they still use the first-frame preview route.
+export const imageCdnOrigins = ["https://makerworld.bblmw.com", "https://public-cdn.bblmw.com"];
+
+export function isCdnResizable(src: string) {
+  try {
+    const url = new URL(src);
+    return imageCdnOrigins.includes(url.origin) && !url.search && !url.username && !isGifImage(src);
+  } catch { return false; }
+}
+
+export function cdnImageLoader({ src, width, quality }: { src: string; width: number; quality?: number }) {
+  return `${src}?x-oss-process=image/resize,w_${width}/quality,q_${quality ?? 60}/format,webp`;
+}
+
 export function catalogImageLoader({ src, width, quality }: { src: string; width: number; quality?: number }) {
   return `/api/catalog/image?${new URLSearchParams({ src, w: String(width), q: String(quality ?? 60) })}`;
 }

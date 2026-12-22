@@ -36,4 +36,15 @@ describe("Catalog image delivery", () => {
     rerender(<CatalogImage src={gif} alt="Lamp" sizes="260px" />);
     expect(screen.getByRole("img").getAttribute("data-loading")).toBe("lazy");
   });
+  it("loads stills as resized WebP from the CDN and falls back to the Next optimizer on error", async () => {
+    const still = "https://makerworld.bblmw.com/model.png";
+    render(<CatalogImage src={still} alt="Tray" sizes="260px" />);
+    expect(screen.getByRole("img").getAttribute("data-src")).toBe(`${still}?x-oss-process=image/resize,w_320/quality,q_60/format,webp`);
+    fireEvent.error(screen.getByRole("img"));
+    await waitFor(() => expect(screen.getByRole("img").getAttribute("data-src")).toBe(still));
+  });
+  it("uses the Next optimizer for hosts the CDN cannot resize", () => {
+    render(<CatalogImage src="https://public-cdn.bambulab.com/a.png" alt="Part" sizes="260px" />);
+    expect(screen.getByRole("img").getAttribute("data-src")).toBe("https://public-cdn.bambulab.com/a.png");
+  });
 });

@@ -89,13 +89,6 @@ export function mapDetail(raw: unknown): ModelDetail {
         sourceUrl: `https://makerworld.com/en/models/${summary.id}`,
     };
 }
-export function parsePage(html: string): Record<string, unknown> {
-    const match = html.match(/<script\b(?=[^>]*\bid=["']__NEXT_DATA__["'])[^>]*>([\s\S]*?)<\/script>/i);
-    if (!match)
-        throw new Error("SOURCE_FORMAT");
-    const result = z.object({ props: z.object({ pageProps: z.record(z.string(), z.unknown()) }) }).parse(JSON.parse(match[1]));
-    return result.props.pageProps;
-}
 export function mapListings(props: Record<string, unknown>): {
     models: ModelSummary[];
     total: number;

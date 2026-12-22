@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { commerceSettings } from "@/core/commerce/__tests__/sales-fixture";
 const mocks = vi.hoisted(() => ({ settings: vi.fn() }));
-vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock("@/core/commerce/settings", () => ({ getSettings: mocks.settings }));
 vi.mock("@/components/store-shell", () => ({ StoreShell: ({ children }: { children: React.ReactNode }) => <main>{children}</main> }));
