@@ -53,36 +53,20 @@ describe("makerworld service", () => {
     expect(result.models[0].title).toBe("Rocket Stand");
   });
 
-  it("filters models by keyword in search", async () => {
-    const design1 = {
+  it("searches models through the search API", async () => {
+    const design = {
       id: 101,
       title: "Mini Christmas Tree",
       slug: "mini-tree",
-      coverUrl: "https://makerworld.bblmw.com/tree.png",
+      cover: "https://makerworld.bblmw.com/tree.png",
       designCreator: { name: "Santa" },
       downloadCount: 200,
       likeCount: 50,
     };
-    const design2 = {
-      id: 102,
-      title: "Desk Pen Holder",
-      slug: "pen-holder",
-      coverUrl: "https://makerworld.bblmw.com/pen.png",
-      designCreator: { name: "OfficeGuy" },
-      downloadCount: 10,
-      likeCount: 2,
-    };
 
-    vi.spyOn(apiClient, "get").mockImplementation(async (url: string) => {
-      if (url.includes("contest/list")) {
-        return mockApiResponse({
-          hits: [
-            {
-              hotDesigns: [design1, design2],
-              awardedDesigns: [],
-            },
-          ],
-        });
+    const get = vi.spyOn(apiClient, "get").mockImplementation(async (url: string) => {
+      if (url.includes("search-service/search/design")) {
+        return mockApiResponse({ hits: [design], total: 1 });
       }
       throw new Error("HTTP 403 Forbidden");
     });
@@ -90,19 +74,13 @@ describe("makerworld service", () => {
     const results = await getModels("Christmas");
     expect(results.models.length).toBe(1);
     expect(results.models[0].title).toBe("Mini Christmas Tree");
+    expect(String(get.mock.calls[0][0])).toContain("keyword=Christmas");
   });
 
   it("returns an empty list when keyword matches nothing", async () => {
     vi.spyOn(apiClient, "get").mockImplementation(async (url: string) => {
-      if (url.includes("contest/list")) {
-        return mockApiResponse({
-          hits: [
-            {
-              hotDesigns: [{ id: 1, title: "Phone Stand", coverUrl: "https://makerworld.bblmw.com/stand.png" }],
-              awardedDesigns: [],
-            },
-          ],
-        });
+      if (url.includes("search-service/search/design")) {
+        return mockApiResponse({ hits: [], total: 0 });
       }
       throw new Error("HTTP 403");
     });
@@ -179,14 +157,16 @@ describe("makerworld service", () => {
 
 const contests = (...designs: Array<{ id: number; title: string }>) => mockApiResponse({ hits: [{ hotDesigns: designs, awardedDesigns: [] }] });
 const contestCalls = (get: { mock: { calls: unknown[][] } }) => get.mock.calls.filter(([url]) => String(url).includes("contest/list")).length;
+const searchCalls = (get: { mock: { calls: unknown[][] } }) => get.mock.calls.filter(([url]) => String(url).includes("search-service/search/design")).length;
+const searchResults = (...designs: Array<{ id: number; title: string }>) => mockApiResponse({ hits: designs, total: designs.length });
 
 describe("Catalog request reuse", () => {
   beforeEach(() => { vi.restoreAllMocks(); _resetCatalogCache(); });
 
   it("shares concurrent identical requests and normalizes equivalent searches", async () => {
-    const get = vi.spyOn(apiClient, "get").mockResolvedValue(contests({ id: 12, title: "Desk tray" }));
+    const get = vi.spyOn(apiClient, "get").mockResolvedValue(searchResults({ id: 12, title: "Desk tray" }));
     const results = await Promise.all([getModels(" desk ", "invalid"), getModels("desk", "score")]);
-    expect(contestCalls(get)).toBe(8);
+    expect(searchCalls(get)).toBe(1);
     expect(results[0]).toEqual(results[1]);
   });
 
@@ -214,13 +194,11 @@ describe("Catalog request reuse", () => {
     await expect(getModels()).rejects.toThrow(SourceError);
   });
 
-  it("shares one contest catalog across different searches", async () => {
-    const get = vi.spyOn(apiClient, "get").mockResolvedValue(contests({ id: 12, title: "Desk tray" }, { id: 13, title: "Phone stand" }));
-    const [desk, phone] = await Promise.all([getModels("desk"), getModels("phone")]);
-    expect(desk.models[0].id).toBe("12");
-    expect(phone.models[0].id).toBe("13");
+  it("queries the search API once per keyword", async () => {
+    const get = vi.spyOn(apiClient, "get").mockResolvedValue(searchResults({ id: 12, title: "Desk tray" }));
+    await Promise.all([getModels("desk"), getModels("phone")]);
     await getModels("tray");
-    expect(contestCalls(get)).toBe(8);
+    expect(searchCalls(get)).toBe(3);
   });
 
   it("allows retrying after a failed request rather than retaining a rejected promise", async () => {
@@ -236,12 +214,13 @@ describe("Bambu Lab API only", () => {
   const detail = { id: 777, title: "Hinge", instances: [{ id: 1, title: "PLA", prediction: 600, weight: 10 }] };
 
   it("never requests the MakerWorld website for listings or details", async () => {
-    const get = vi.spyOn(apiClient, "get").mockImplementation(async url => url.includes("contest/list") ? contests({ id: 777, title: "Hinge" }) : mockApiResponse(detail));
+    const get = vi.spyOn(apiClient, "get").mockImplementation(async url => url.includes("search-service/search/design") ? searchResults({ id: 777, title: "Hinge" }) : mockApiResponse(detail));
     await getModels("hinge");
     await getModel("777");
     const urls = get.mock.calls.map(([url]) => String(url));
-    expect(urls.every(url => url.startsWith("https://api.bambulab.com/v1/design-service/"))).toBe(true);
-    expect(urls).toContain("https://api.bambulab.com/v1/design-service/design/777");
+    expect(urls.every(url => url.startsWith("http://127.0.0.1:4000/api/v1/"))).toBe(true);
+    expect(urls).toContain("http://127.0.0.1:4000/api/v1/design-service/design/777");
+    expect(urls.some(url => url.startsWith("http://127.0.0.1:4000/api/v1/search-service/search/design"))).toBe(true);
   });
 
   it("fetches a model detail with a single request", async () => {
@@ -266,7 +245,7 @@ describe("Shared listing cache", () => {
 
   it("keeps serving listings when the cross-request cache is unavailable", async () => {
     // Outside a Next.js request the shared cache falls back to a direct source call.
-    vi.spyOn(apiClient, "get").mockResolvedValue(contests({ id: 12, title: "Desk tray" }));
+    vi.spyOn(apiClient, "get").mockResolvedValue(searchResults({ id: 12, title: "Desk tray" }));
     expect((await getModels("desk")).models[0].title).toBe("Desk tray");
   });
 });

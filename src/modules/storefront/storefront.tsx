@@ -11,10 +11,10 @@ export function Storefront() {
   return (
     <>
       <StoreHero />
-      <CollectionNavigation />
       <Suspense fallback={<CollectionSection><CollectionSkeleton /></CollectionSection>}>
         <FeaturedCollection />
       </Suspense>
+      <CollectionNavigation />
       <ProcessSection />
       <OrderingFaq />
     </>

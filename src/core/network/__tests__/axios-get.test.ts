@@ -35,4 +35,11 @@ it("rejects insecure remote origins and mutations, allows localhost", async () =
   const localRes = await axiosGet("http://localhost:4000/en.json", {});
   expect(localRes.status).toBe(200);
 });
-
+it("allows plain HTTP to the configured upstream proxy only", async () => {
+  vi.stubEnv("MAKERWORLD_PROXY_URL", "http://makerworld-proxy:4000");
+  try {
+    expect((await axiosGet("http://makerworld-proxy:4000/en.json", {})).status).toBe(200);
+    await expect(axiosGet("http://makerworld-proxy:5000/", {})).rejects.toThrow("AXIOS_GET_ONLY");
+    await expect(axiosGet("http://other-host:4000/", {})).rejects.toThrow("AXIOS_GET_ONLY");
+  } finally { vi.unstubAllEnvs(); }
+});

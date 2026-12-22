@@ -29,6 +29,18 @@ export async function guardCommerceRequest(request: Request, scope: string, limi
   if (error || typeof data !== "boolean") throw new Error("DATABASE_ERROR");
   if (!data) throw new Error("RATE_LIMITED");
 }
+function originOf(value: string | undefined) {
+  try { return value ? new URL(value).origin : null; } catch { return null; }
+}
+/**
+ * 403 for a browser request from another site, else null. Behind a reverse proxy `request.url` holds the
+ * server's bind address, so the public origin comes from NEXT_PUBLIC_APP_URL.
+ */
+export function rejectCrossOrigin(request: Request): Response | null {
+  const origin = request.headers.get("origin");
+  if (!origin || origin === originOf(process.env.NEXT_PUBLIC_APP_URL) || origin === originOf(request.url)) return null;
+  return Response.json({ code: "UNAUTHORIZED" }, { status: 403 });
+}
 export async function readCommerceBody(request: Request, maxBytes = 64 * 1024) {
   if (Number(request.headers.get("content-length") || 0) > maxBytes) throw new Error("PAYLOAD_TOO_LARGE");
   const reader = request.body?.getReader();

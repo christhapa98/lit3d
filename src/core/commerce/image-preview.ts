@@ -5,9 +5,11 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { apiClient } from "@/core/network";
+import { capDirectory } from "@/core/lib/disk-cap";
+import { createLimiter } from "@/core/lib/limiter";
 import { axiosGet } from "@/core/network/http/axios-get";
 import { safeImage } from "@/core/commerce/makerworld-mapper";
-import { isGifImage } from "@/core/commerce/image-delivery";
+import { viaProxy } from "@/core/commerce/makerworld-proxy";
 
 const widths = new Set([32, 48, 64, 80, 96, 128, 160, 192, 256, 320, 384, 480, 576, 640, 750, 828, 1080, 1200, 1440, 1920, 2048, 3840]);
 const previews = new Map<string, { bytes: Uint8Array; expires: number }>();
@@ -16,6 +18,10 @@ const requests = new Map<string, Promise<Uint8Array>>();
 const sources = new Map<string, { data: ArrayBuffer; expires: number }>();
 const downloads = new Map<string, Promise<ArrayBuffer>>();
 let sourceBytes = 0;
+const maxDiskBytes = 500 * 1024 * 1024;
+// Bound memory and CPU on a small VPS: a source is up to 8 MB, a decoded image up to 100 MB.
+const limitDownloads = createLimiter(8, 200);
+const limitEncodes = createLimiter(2, 200);
 
 // Encoded previews also go to disk so a restart or redeploy does not re-run Sharp.
 // On by default in production (point IMAGE_CACHE_DIR at the mounted .next/cache volume); off in tests.
@@ -46,6 +52,7 @@ async function writeDisk(key: string, bytes: Uint8Array) {
     const temp = `${file}.${process.pid}.tmp`;
     await writeFile(temp, bytes);
     await rename(temp, file);
+    capDirectory(diskDir()!, maxDiskBytes);
   } catch { /* Disk cache is best-effort. */ }
 }
 
@@ -54,9 +61,10 @@ function imageSource(source: string) {
   if (cached && cached.expires > Date.now()) return Promise.resolve(cached.data);
   const pending = downloads.get(source);
   if (pending) return pending;
-  const request = apiClient.get<ArrayBuffer>(source, {
-    responseType: "arrayBuffer", timeoutMs: 10000, retries: 0, transport: axiosGet,
-  }).then(({ data }) => {
+  const via = viaProxy(source);
+  const request = limitDownloads(() => apiClient.get<ArrayBuffer>(via.url, {
+    responseType: "arrayBuffer", timeoutMs: 10000, retries: 0, transport: axiosGet, headers: via.headers,
+  })).then(({ data }) => {
     const previous = sources.get(source);
     if (previous) sourceBytes -= previous.data.byteLength;
     sources.delete(source);
@@ -75,7 +83,7 @@ function imageSource(source: string) {
 
 export function previewInput(src: string, width: number, quality: number) {
   const source = safeImage(src);
-  if (!source || new URL(source).username || new URL(source).password || new URL(source).port || !isGifImage(source) || !widths.has(width) || ![60, 75].includes(quality)) {
+  if (!source || new URL(source).username || new URL(source).password || new URL(source).port || !widths.has(width) || ![60, 75].includes(quality)) {
     throw new Error("INVALID_IMAGE");
   }
   return { source, width, quality };
@@ -92,9 +100,9 @@ export async function getImagePreview(src: string, width: number, quality: numbe
     let bytes = await readDisk(key);
     if (!bytes) {
       const data = await imageSource(input.source);
-      bytes = new Uint8Array(await sharp(Buffer.from(data), {
+      bytes = new Uint8Array(await limitEncodes(() => sharp(Buffer.from(data), {
         animated: false, limitInputPixels: 25_000_000,
-      }).resize({ width: input.width, withoutEnlargement: true }).webp({ quality: input.quality }).toBuffer());
+      }).resize({ width: input.width, withoutEnlargement: true }).webp({ quality: input.quality }).toBuffer()));
       void writeDisk(key, bytes);
     }
     const previous = previews.get(key);

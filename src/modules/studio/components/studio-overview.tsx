@@ -1,15 +1,21 @@
-import { cn } from "cn";
-import { Package, Clock3, Truck, Wallet } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { money } from "@/core/commerce/pricing";
+import { useTranslations } from "next-intl";
+import type { BusinessSettings } from "@/core/commerce/settings-schema";
 import type { Order } from "@/core/commerce/types";
-export function StudioOverview({ orders, total }: { orders: Order[]; total: number }) {
-  const t = useTranslations("Admin"), locale = useLocale();
-  const metrics = [
-    { label: "totalOrders", value: total, icon: Package, tone: "bg-muted text-muted-foreground" },
-    { label: "inProduction", value: orders.filter(o => ["confirmed", "queued", "printing", "quality_check"].includes(o.status)).length, icon: Clock3, tone: "bg-muted text-muted-foreground" },
-    { label: "outForDelivery", value: orders.filter(o => o.status === "dispatched").length, icon: Truck, tone: "bg-muted text-muted-foreground" },
-    { label: "collected", value: money(orders.filter(o => o.payment_status === "paid").reduce((sum, o) => sum + o.total_minor, 0), locale), icon: Wallet, tone: "bg-muted text-muted-foreground" },
-  ];
-  return <section aria-label={t("overview")}><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(({ label, value, icon: Icon, tone }) => <div key={label} className="rounded-lg border border-border bg-card p-5"><div className="flex items-center justify-between gap-3"><span className="text-xs font-medium text-muted-foreground">{t(label)}</span><span className={cn("rounded-lg p-2", tone)}><Icon aria-hidden="true" className="size-4" /></span></div><p className="mt-4 text-3xl font-medium tracking-tight tabular-nums">{value}</p></div>)}</div><p className="mt-3 text-xs text-muted-foreground">{t("metricsScope")}</p></section>;
+import { orderOverview } from "@/modules/studio/data/order-overview";
+import type { StageFilter } from "@/modules/studio/data/order-stages";
+import type { SetupSection } from "@/modules/studio/components/setup-navigation";
+import { AttentionList } from "@/modules/studio/components/attention-list";
+import { OrderPipeline } from "@/modules/studio/components/order-pipeline";
+import { OverviewMetrics } from "@/modules/studio/components/overview-metrics";
+import { StoreReadiness } from "@/modules/studio/components/store-readiness";
+interface StudioOverviewProps { orders: Order[]; total: number; settings: BusinessSettings | null; onStage: (stage: StageFilter) => void; onOrder: (id: string) => void; onSetup: (section: SetupSection) => void }
+export function StudioOverview({ orders, total, settings, onStage, onOrder, onSetup }: StudioOverviewProps) {
+  const t = useTranslations("Admin"), overview = orderOverview(orders);
+  return <div className="space-y-6">
+    <div><OverviewMetrics overview={overview} onStage={onStage} /><p className="mt-3 text-xs text-muted-foreground">{t("overviewScope", { shown: orders.length, total })}</p></div>
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="space-y-6"><AttentionList items={overview.attention} onOrder={onOrder} onAll={() => onStage("all")} /><StoreReadiness settings={settings} onSetup={onSetup} /></div>
+      <OrderPipeline pipeline={overview.pipeline} />
+    </div>
+  </div>;
 }

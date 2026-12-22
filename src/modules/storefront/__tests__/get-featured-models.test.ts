@@ -20,6 +20,6 @@ describe("Homepage collection availability", () => {
   it("loads listings without blocking on prices, which stream per card", async () => {
     mocks.catalog.mockResolvedValue({ models: [], total: 0 });
     await getFeaturedModels();
-    expect(mocks.catalog).toHaveBeenCalledWith("organizer", "downloadCount", 0, 4, false);
+    expect(mocks.catalog).toHaveBeenCalledWith("organizer", "downloadCount", 0, 8, false);
   });
 });

@@ -13,11 +13,12 @@ import { RichDescription } from "@/modules/model/components/rich-description";
 import { parseDescription } from "@/core/commerce/description-content";
 import { browseProfiles } from "@/modules/model/data/profile-browser";
 import { checklistCsv } from "@/modules/model/data/build-checklist";
+import { useBuildChecklistStore } from "@/modules/model/store/build-checklist-store";
 import { useCartStore } from "@/core/commerce/cart-store";
 vi.mock("@/components/catalog-image", () => ({ CatalogImage: ({ alt }: { alt: string }) => <span aria-label={alt} /> }));
 vi.mock("@/core/i18n/routing", () => ({ Link: ({ children, href, ...props }: { children: ReactNode; href: string }) => <a href={href} {...props}>{children}</a> }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
-afterEach(() => { cleanup(); useCartStore.getState().clear(); });
+afterEach(() => { cleanup(); useCartStore.getState().clear(); useBuildChecklistStore.setState({ owned: {} }); });
 const wrap = (ui: ReactNode) => <NextIntlClientProvider locale="en" messages={messages}>{ui}</NextIntlClientProvider>;
 const model: ModelDetail = { id: "12", title: "Model", slug: "model", creator: "Maker", image: null, images: [], downloads: 0, likes: 0, description: "", tags: [], license: "", sourceUrl: "https://makerworld.com/en/models/12", defaultProfileId: "32", profiles: [
   { id: "31", title: "Slow color print", seconds: 7200, grams: 100, materials: ["PLA"], printers: ["P1S"], plates: 2, rating: 4.9, ratingCount: 20 },
@@ -100,17 +101,43 @@ describe("Model details and guides", () => {
     expect(screen.queryByRole("link", { name: "Bad link" })).toBeNull();
   });
 });
-describe("Build pack checklist", () => {
-  const parts = [{ id: "spring", name: "Spring", variant: "ZH171", quantity: 1, kind: "hardware" as const, url: "https://store.bambulab.com/products/spring" }];
-  it("exports only the parts still needed and supports checking owned parts", () => {
-    render(wrap(<BuildChecklist parts={parts} title="Ball" />));
-    expect(decodeURIComponent(screen.getByRole("link", { name: "Export shopping list" }).getAttribute("href")!)).toContain('"Spring"');
-    fireEvent.click(screen.getByRole("checkbox", { name: "Spring" }));
-    expect(screen.getByText("0 items still needed")).toBeTruthy();
-    expect(decodeURIComponent(screen.getByRole("link", { name: "Export shopping list" }).getAttribute("href")!)).not.toContain('"Spring"');
+describe("Parts checklist", () => {
+  const parts = [
+    { id: "glue", name: "Glue", variant: "Glue", quantity: 1, kind: "material" as const, url: null },
+    { id: "spring", name: "Spring", variant: "ZH171", quantity: 4, kind: "hardware" as const, url: "https://store.bambulab.com/products/spring" },
+  ];
+  const exportHref = () => decodeURIComponent(screen.getByRole("link", { name: "Export shopping list" }).getAttribute("href")!);
+  it("groups parts by kind and hides empty groups", () => {
+    render(wrap(<BuildChecklist modelId="12" parts={parts} title="Ball" />));
+    expect(screen.getAllByRole("heading", { level: 3 }).map(heading => heading.textContent)).toEqual(["Hardware", "Materials"]);
+    expect(screen.getByText("×4")).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: /^Supplier for/ })).toHaveLength(1);
   });
-  it("omits the pack when the source has no parts", () => {
-    const { container } = render(wrap(<BuildChecklist parts={[]} title="Ball" />));
+  it("exports only parts still needed and disables export when everything is ready", () => {
+    render(wrap(<BuildChecklist modelId="12" parts={parts} title="Ball" />));
+    expect(screen.getByText("0 of 2 ready")).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Spring/ }));
+    expect(screen.getByText("1 of 2 ready")).toBeTruthy();
+    expect(exportHref()).toContain('"Glue"');
+    expect(exportHref()).not.toContain('"Spring"');
+    fireEvent.click(screen.getByRole("checkbox", { name: /Glue/ }));
+    expect(screen.queryByRole("link", { name: "Export shopping list" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Export shopping list" }).hasAttribute("disabled")).toBe(true);
+  });
+  it("keeps ticks per model after remounting and allows unticking", () => {
+    const first = render(wrap(<BuildChecklist modelId="12" parts={parts} title="Ball" />));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Spring/ }));
+    first.unmount();
+    const other = render(wrap(<BuildChecklist modelId="13" parts={parts} title="Cube" />));
+    expect(screen.getByText("0 of 2 ready")).toBeTruthy();
+    other.unmount();
+    render(wrap(<BuildChecklist modelId="12" parts={parts} title="Ball" />));
+    expect(screen.getByText("1 of 2 ready")).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Spring/ }));
+    expect(useBuildChecklistStore.getState().owned).toEqual({});
+  });
+  it("omits the section when the source has no parts", () => {
+    const { container } = render(wrap(<BuildChecklist modelId="12" parts={[]} title="Ball" />));
     expect(container.childElementCount).toBe(0);
   });
   it("escapes spreadsheet formulas, commas and quotes in exported creator data", () => {

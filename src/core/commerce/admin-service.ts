@@ -5,6 +5,7 @@ import { adminDatabase } from "@/core/supabase/server";
 import { settingsSchema } from "@/core/commerce/settings-schema";
 import { orderTransitions } from "@/core/commerce/order-transitions";
 import { getModel } from "@/core/commerce/makerworld";
+import { withStudioProfiles } from "@/core/commerce/studio-profiles";
 import { invalidateSettings } from "@/core/commerce/settings";
 import { mapLimit } from "@/core/lib/map-limit";
 import { isOfferAvailable } from "@/core/commerce/storefront-settings";
@@ -36,7 +37,7 @@ export async function saveSettings(raw: unknown) {
         const active = value.commerce.offers.filter(offer => offer.active);
         if (active.some(offer => !isOfferAvailable(offer, value.approvedModelIds))) throw new Error("LICENSE_REQUIRED");
         await mapLimit(active, 6, async offer => {
-            const model = await getModel(offer.modelId);
+            const model = withStudioProfiles(await getModel(offer.modelId), value);
             const profile = model.profiles.find(profile => profile.id === offer.profileId);
             if (!profile || profile.seconds <= 0 || profile.grams <= 0 || !profile.materials.includes(offer.material)) throw new Error("PRODUCT_UNAVAILABLE");
         });

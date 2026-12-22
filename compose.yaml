@@ -5,7 +5,8 @@ services:
     build:
       context: .
       args:
-        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+        # Required: orders and studio saves are accepted only from this origin.
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?set the public site URL in .env.production}
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
@@ -13,6 +14,10 @@ services:
     environment:
       # Nginx overwrites X-Real-IP, so the app may trust it for rate limits.
       TRUSTED_CLIENT_IP_HEADER: x-real-ip
+      MAKERWORLD_PROXY_URL: http://makerworld-proxy:4000
+    depends_on:
+      makerworld-proxy:
+        condition: service_healthy
     volumes:
       - next-cache:/app/.next/cache
     restart: unless-stopped
@@ -20,6 +25,25 @@ services:
       - "3000"
     # Keep Sharp + Node within budget on a small VPS. Raise with the VPS size.
     mem_limit: 1g
+
+  # Catalog source. Reachable only from the other containers: never publish this port.
+  makerworld-proxy:
+    image: python:3.13-alpine
+    command: ["python", "-u", "/proxy.py", "--bind", "0.0.0.0", "--port", "4000"]
+    volumes:
+      - ./scripts/makerworld-proxy.py:/proxy.py:ro
+    user: nobody
+    read_only: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 4000), 3).close()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
+    expose:
+      - "4000"
+    mem_limit: 128m
 
   nginx:
     image: nginx:1.27-alpine

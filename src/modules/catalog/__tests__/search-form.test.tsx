@@ -6,11 +6,11 @@ vi.mock("next-intl/server", () => ({ getLocale: mocks.locale, getTranslations: a
 vi.mock("@/core/i18n/routing", () => ({ Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>, getPathname: ({ locale, href }: { locale: string; href: string }) => `/${locale}${href}` }));
 afterEach(cleanup);
 
-describe("Localized catalog search", () => {
-  it.each(["en", "es", "fr", "de", "ja"])("submits search and sort within the %s locale", async locale => {
-    mocks.locale.mockResolvedValue(locale);
+describe("Catalog search", () => {
+  it("submits search and sort to the shop", async () => {
+    mocks.locale.mockResolvedValue("en");
     const { container } = render(await SearchForm({ keyword: "tray", sort: "newUploads" }));
-    expect(container.querySelector("form")?.getAttribute("action")).toBe(`/${locale}/shop`);
+    expect(container.querySelector("form")?.getAttribute("action")).toBe("/en/shop");
     expect(screen.getByRole("textbox", { name: "searchLabel" })).toHaveProperty("value", "tray");
     expect(screen.getByRole("combobox", { name: "sort" })).toHaveProperty("value", "newUploads");
     expect(screen.getByRole("link", { name: "resetFilters" }).getAttribute("href")).toBe("/shop");

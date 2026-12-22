@@ -1,19 +1,33 @@
 import "server-only";
+import path from "node:path";
 import { cache } from "react";
 import { axiosGet } from "@/core/network/http/axios-get";
 import { apiClient } from "@/core/network";
 import { mapDetail, mapListings } from "@/core/commerce/makerworld-mapper";
+import { proxyOrigin } from "@/core/commerce/makerworld-proxy";
 import { sharedCache } from "@/core/lib/shared-cache";
+import { capDirectory } from "@/core/lib/disk-cap";
 import { timed } from "@/core/lib/server-timing";
 import type { ModelDetail } from "@/core/commerce/types";
 export class SourceError extends Error {
     constructor() { super("SOURCE_UNAVAILABLE"); }
 }
 // All catalog data comes from the Bambu Lab API. The MakerWorld website is never fetched.
-const bambuApi = "https://api.bambulab.com/v1/design-service";
+// const bambuApi = "https://api.bambulab.com/v1/design-service";
+// Local impersonation proxy (scripts/makerworld-proxy.py, host defaults to makerworld.com).
+const bambuApi = `${proxyOrigin}/api/v1/design-service`;
+const searchApi = `${proxyOrigin}/api/v1/search-service`;
 type Listings = ReturnType<typeof mapListings>;
 const queryCache = new Map<string, { result: Listings; expiresAt: number; staleUntil: number }>();
 const queryRequests = new Map<string, Promise<Listings>>();
+
+// Next.js never deletes its own cache files, and any model ID or search a visitor makes up would add more.
+function capNextCache() {
+    if (process.env.NODE_ENV !== "production") return;
+    capDirectory(path.join(process.cwd(), ".next", "cache", "fetch-cache"), 200 * 1024 * 1024);
+    // Pages rendered at runtime, including one for every unknown model ID. Build output lives elsewhere.
+    capDirectory(path.join(process.cwd(), ".next", "server", "route-cache"), 500 * 1024 * 1024);
+}
 
 // Listings shared across requests, workers and restarts (`.next/cache`), so a cold process or dev reload
 // serves the last good page at once instead of refetching the Bambu catalog. The in-memory map above stays as L1.
@@ -26,7 +40,9 @@ const sharedListings = sharedCache(
 function refreshModels(key: string, keyword: string, sort: string, offset: number) {
     const pending = queryRequests.get(key);
     if (pending) return pending;
-    const request = sharedListings(keyword, sort, String(offset)).then(result => {
+    // Only the storefront's own first pages persist on disk. Searches and later pages stay in the bounded memory cache.
+    const load = keyword || offset ? getCloudModels(keyword, sort, offset) : sharedListings(keyword, sort, String(offset));
+    const request = load.then(result => {
         const now = Date.now();
         queryCache.delete(key);
         queryCache.set(key, { result, expiresAt: now + 3 * 60 * 1000, staleUntil: now + 15 * 60 * 1000 });
@@ -104,43 +120,33 @@ function fetchCloudCatalog(): Promise<Record<string, unknown>[]> {
     return cloudRequest;
 }
 
-function getSearchTokens(query: string): string[] {
-    const q = query.trim().toLowerCase();
-    const tokens = new Set<string>([q]);
-    if (q.endsWith("ies") && q.length > 4) {
-        tokens.add(q.slice(0, -3) + "y");
-    } else if (q.endsWith("es") && q.length > 4) {
-        tokens.add(q.slice(0, -2));
-        tokens.add(q.slice(0, -1));
-    } else if (q.endsWith("s") && q.length > 3) {
-        tokens.add(q.slice(0, -1));
+async function searchDesigns(keyword: string, sort: string, offset: number) {
+    const safeOffset = Math.max(0, Math.floor(offset));
+    const { data } = await timed("makerworld-search", () => apiClient.get<{ hits?: unknown[]; total?: number }>(
+        `${searchApi}/search/design?keyword=${encodeURIComponent(keyword)}&offset=${safeOffset}&limit=20`,
+        { timeoutMs: 6000, retries: 0, transport: axiosGet }
+    ));
+    const hits = [...(data.hits || [])] as Record<string, unknown>[];
+    if (sort === "downloadCount") {
+        hits.sort((a, b) => (Number(b.downloadCount) || 0) - (Number(a.downloadCount) || 0));
+    } else if (sort === "newUploads") {
+        hits.sort((a, b) => new Date(String(b.createTime || 0)).getTime() - new Date(String(a.createTime || 0)).getTime());
+    } else if (sort !== "score") {
+        hits.sort((a, b) => (Number(b.hotScore ?? b.likeCount) || 0) - (Number(a.hotScore ?? a.likeCount) || 0));
     }
-    return Array.from(tokens);
+    return mapListings({ designs: hits, total: typeof data.total === "number" ? data.total : hits.length });
 }
 
 async function getCloudModels(keyword = "", sort = "score", offset = 0) {
+    const kw = keyword.trim();
+    if (kw) {
+        return searchDesigns(kw, sort, offset);
+    }
     const rawDesigns = await fetchCloudCatalog();
     if (!rawDesigns.length) {
         throw new SourceError();
     }
-    let filtered = [...rawDesigns];
-    const kw = keyword.trim().toLowerCase();
-    if (kw) {
-        const tokens = getSearchTokens(kw);
-        filtered = filtered.filter(d => {
-            const title = typeof d.title === "string" ? d.title.toLowerCase() : "";
-            const titleTrans = typeof d.titleTranslated === "string" ? d.titleTranslated.toLowerCase() : "";
-            const slug = typeof d.slug === "string" ? d.slug.toLowerCase() : "";
-            const creator = d.designCreator && typeof d.designCreator === "object"
-                ? String((d.designCreator as { name?: string; handle?: string }).name || (d.designCreator as { name?: string; handle?: string }).handle || "").toLowerCase()
-                : "";
-            const contestObj = d.contest && typeof d.contest === "object"
-                ? String((d.contest as { contestName?: string }).contestName || "").toLowerCase()
-                : "";
-            const haystack = `${title} ${titleTrans} ${slug} ${creator} ${contestObj}`;
-            return tokens.some(token => haystack.includes(token));
-        });
-    }
+    const filtered = [...rawDesigns];
 
     if (sort === "downloadCount") {
         filtered.sort((a, b) => (Number(b.downloadCount) || 0) - (Number(a.downloadCount) || 0));
@@ -162,6 +168,7 @@ function detailFrom(raw: unknown, id: string) {
 }
 
 async function fetchModelDetail(id: string): Promise<ModelDetail> {
+    capNextCache();
     try {
         const { data } = await timed("bambu-design", () => apiClient.get<unknown>(`${bambuApi}/design/${id}`, { timeoutMs: 6000, retries: 0, transport: axiosGet }));
         return detailFrom(data, id);

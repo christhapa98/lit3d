@@ -12,7 +12,7 @@ export async function SalesProduct({ offer, model }: { offer: SalesOffer; model:
   const t = await getTranslations("Commerce"), locale = await getLocale();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
   return <article id={`product-${offer.sku}`} className="flex min-w-0 scroll-mt-24 flex-col">
-    {appUrl && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productStructuredData(offer, model.image, `${appUrl}/${locale}/products#product-${offer.sku}`) }} />}
+    {appUrl && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productStructuredData(offer, model.image, `${appUrl}/products#product-${offer.sku}`) }} />}
     {model.image && <div className="relative aspect-[4/3] overflow-hidden bg-muted"><CatalogImage src={model.image} alt={offer.title} sizes="(min-width: 1920px) 24vw, (min-width: 1280px) 31vw, (min-width: 640px) 46vw, 90vw" className="object-contain" /></div>}
     <h2 className="mt-5 text-xl font-semibold tracking-tight">{offer.title}</h2>
     <p className="mt-2 text-lg font-semibold">{money(offer.unitMinor, locale)}</p>

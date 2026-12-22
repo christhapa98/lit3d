@@ -16,6 +16,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
-  const { id, locale } = await params;
-  return modelMetadata(id, locale);
+  const { id } = await params;
+  return modelMetadata(id);
 }

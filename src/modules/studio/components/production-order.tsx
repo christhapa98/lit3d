@@ -1,39 +1,31 @@
 "use client";
-import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { Order } from "@/core/commerce/types";
-import { money } from "@/core/commerce/pricing";
-import { orderTransitions } from "@/core/commerce/order-transitions";
-import { ProductionFields } from "@/modules/studio/components/production-fields";
 import { Button } from "@/components/ui/button";
-import { DeliveryDetails } from "@/components/delivery-details";
-export function ProductionOrder({ order, onUpdate, pending }: {
-    order: Order;
-    onUpdate: (v: {
-        id: string;
-        status: string;
-        payment_status: string;
-        revision?: number;
-        production?: Order["production"];
-    }) => void;
-    pending: boolean;
-}) {
-    const t = useTranslations("Store"), locale = useLocale(), [status, setStatus] = useState(order.status), [payment, setPayment] = useState(order.payment_status);
-    const [production, setProduction] = useState({ operator: order.production?.operator || "", printer: order.production?.printer || "", paymentReference: order.production?.paymentReference || "", readyDate: order.production?.readyDate || "", note: order.production?.note || "" });
-    return <article className="mt-4 rounded-xl border border-border bg-card p-5">
-    <div className="flex flex-wrap justify-between gap-3">
-    <div>
-    <p className="font-mono text-sm">{order.invoice_number}</p>
-    <p className="mt-2 text-sm">{order.customer.name} · {order.customer.email}</p>
-    <p className="mt-1 text-xs text-muted-foreground">{order.items.map(i => `${i.title} × ${i.quantity}`).join("; ")}</p>{order.customer.notes && <p className="mt-2 text-sm">{order.customer.notes}</p>}</div>
-    <strong className="text-sm">{money(order.total_minor, locale)}</strong>
+import { OrderFacts } from "@/modules/studio/components/order-facts";
+import { OrderRow } from "@/modules/studio/components/order-row";
+import { OrderSelect } from "@/modules/studio/components/order-select";
+import { ProductionFields } from "@/modules/studio/components/production-fields";
+import { useOrderDraft } from "@/modules/studio/hooks/use-order-draft";
+import { useStudioStore } from "@/modules/studio/store/studio-slice";
+export interface OrderUpdate { id: string; status: string; payment_status: string; revision?: number; production?: Order["production"] }
+export function ProductionOrder({ order, onUpdate, pending }: { order: Order; onUpdate: (value: OrderUpdate) => void; pending: boolean }) {
+  const t = useTranslations("Store"), draft = useOrderDraft(order);
+  const expanded = useStudioStore(state => state.expandedOrderId === order.id), toggleOrder = useStudioStore(state => state.toggleOrder);
+  return <article id={`order-${order.id}`} className="scroll-mt-32 lg:scroll-mt-20">
+    <OrderRow order={order} expanded={expanded} onToggle={() => toggleOrder(order.id)} />
+    <div id={`order-${order.id}-details`} hidden={!expanded} className="border-t border-border bg-muted/20 p-5">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <OrderFacts order={order} />
+        <div>
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <OrderSelect id={`${order.id}-status`} label={t("status")} value={draft.status} onChange={draft.setStatus} options={draft.statuses.map(value => ({ value, label: t(`status_${value}`) }))} />
+            <OrderSelect id={`${order.id}-payment`} label={t("paymentStatus")} value={draft.payment} onChange={draft.setPayment} options={["unpaid", "paid", "refunded"].map(value => ({ value, label: t(`payment_${value}`) }))} />
+          </div>
+          <ProductionFields order={order} value={draft.production} onChange={draft.setProduction} />
+          <div className="mt-5 flex justify-end"><Button disabled={pending} onClick={() => onUpdate(draft.update)} className="h-11 px-5">{t("saveStatus")}</Button></div>
+        </div>
+      </div>
     </div>
-    <details className="mt-4"><summary className="cursor-pointer py-2 text-sm font-medium">{t("status")} · {t(`status_${order.status}`)} · {t(`payment_${order.payment_status}`)}</summary><DeliveryDetails customer={order.customer} />
-    <ProductionFields order={order} value={production} onChange={setProduction} />
-    <div className="mt-4 flex flex-wrap items-center gap-3">
-    <select aria-label={t("status")} value={status} onChange={e => setStatus(e.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm">{[order.status, ...(orderTransitions[order.status] || []).filter(next => (next !== "dispatched" || order.fulfillment?.paymentMethod === "cash_delivery") && !(next === "completed" && order.status === "ready" && order.fulfillment?.paymentMethod === "cash_delivery"))].map(s => <option key={s} value={s}>{t(`status_${s}`)}</option>)}</select>
-    <select aria-label={t("paymentStatus")} value={payment} onChange={e => setPayment(e.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm">{["unpaid", "paid", "refunded"].map(s => <option key={s} value={s}>{t(`payment_${s}`)}</option>)}</select>
-    <Button variant="outline" disabled={pending} onClick={() => onUpdate({ id: order.id, status, payment_status: payment, production, revision: order.revision || 0 })} className="h-10">{t("saveStatus")}</Button>
-    </div>
-    </details></article>;
+  </article>;
 }

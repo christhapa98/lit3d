@@ -62,7 +62,7 @@ The server API uses the Supabase secret with explicit Clerk ownership checks. Br
 
 ## Routes
 
-All customer routes preserve `en`, `es`, `fr`, `de`, or `ja` locale prefixes:
+The site is English only; URLs carry no locale prefix (old `/en/...` links redirect):
 
 - `/`: storefront
 - `/shop`: live MakerWorld search
@@ -175,6 +175,6 @@ Source models can be added to cart through valid print profiles without a per-mo
 
 ### Customer flow and variable delivery
 
-Customer account management is available at `/[locale]/account`. Signed-in customers can reuse contact details and delivery addresses from their own previous orders; no new customer information is stored in browser storage. Cart rows show verified quote amounts and profile-change links. Checkout recalculates location/weight delivery fees after a city is selected, and the server independently recalculates them before order insertion.
+Customer account management is available at `/account`. Signed-in customers can reuse contact details and delivery addresses from their own previous orders; no new customer information is stored in browser storage. Cart rows show verified quote amounts and profile-change links. Checkout recalculates location/weight delivery fees after a city is selected, and the server independently recalculates them before order insertion.
 
 Configure rate bands in Admin → Store setup → Delivery & payment. Each band has a city (or `*` fallback), maximum weight in grams and fee in paisa. Weight is source-profile grams × quantity plus the configured per-order packaging allowance. Exact-city bands take priority; unsupported cities/weights are rejected. Rate bands replace the existing flat fee. If no bands exist, the configured flat fee remains in effect. Enter actual courier tariffs and packaging allowance; the app does not book a courier or obtain live carrier quotes.

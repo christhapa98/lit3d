@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""MakerWorld impersonation proxy.
+"""MakerWorld API proxy (stdlib only).
 
-Serves https://<host>{path} through this origin using a chrome124 TLS
-impersonation, stripping Content-Encoding / Content-Length so browsers
-don't double-decode. Streams responses and keeps an upstream session
-(connection reuse + cookie jar, e.g. cf_clearance).
+Serves https://<host>{path} through this origin, stripping
+Content-Encoding / Content-Length so clients don't double-decode.
+Streams responses.
 """
 import argparse
 import logging
 import sys
+import urllib.error
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from curl_cffi import requests
 
 log = logging.getLogger("makerworld-proxy")
 log.setLevel(logging.INFO)
@@ -21,43 +21,58 @@ STRIP_HEADERS = {"content-encoding", "content-length", "transfer-encoding",
 FORWARD_HEADERS = ("accept", "accept-language", "content-type",
                    "user-agent", "referer", "origin", "authorization",
                    "cookie", "range")
-
-SESSION = requests.Session(impersonate="chrome124")
+ALLOWED_HOSTS = {"makerworld.com", "makerworld.bblmw.com",
+                 "public-cdn.bblmw.com", "public-cdn.bambulab.com"}
 
 
 class ProxyHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
-    def _target(self):
-        return f"https://{self.server.host}{self.path}"
+    def _host(self):
+        requested = self.headers.get("X-Upstream-Host")
+        if requested in ALLOWED_HOSTS:
+            return requested
+        return self.server.host
 
-    def _upstream(self, headers, body):
+    def _target(self, host):
+        return f"https://{host}{self.path}"
+
+    def _upstream(self, host, headers, body):
+        headers.setdefault("Accept-Encoding", "identity")
+        method = "GET" if self.command == "HEAD" else self.command
+        req = urllib.request.Request(self._target(host), data=body, headers=headers,
+                                     method=method)
         for attempt in range(2):
             try:
-                return SESSION.request(
-                    self.command, self._target(), headers=headers, data=body,
-                    stream=True, timeout=self.server.timeout,
-                )
+                return urllib.request.urlopen(req, timeout=self.server.timeout)
+            except urllib.error.HTTPError as exc:
+                return exc
             except Exception:
                 if attempt:
                     raise
 
     def _handle(self):
+        # "GET @evil.example/" would otherwise turn the upstream host into URL credentials.
+        if not self.path.startswith("/"):
+            self.close_connection = True
+            self.send_error(400, "path must start with /")
+            return
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length) if length else None
         headers = {k: v for k, v in self.headers.items()
                    if k.lower() in FORWARD_HEADERS}
+        host = self._host()
         sent = False
         try:
-            resp = self._upstream(headers, body)
+            resp = self._upstream(host, headers, body)
         except Exception as exc:
             log.warning("%s %s failed: %s", self.command, self.path, exc)
             self.send_error(502, "upstream request failed")
             return
         try:
-            log.info("%s %s -> %s", self.command, self.path, resp.status_code)
-            self.send_response(resp.status_code)
-            for k, v in resp.headers.multi_items():
+            log.info("%s %s -> %s", self.command, self.path, resp.status)
+            self.send_response(resp.status)
+            for k, v in resp.headers.items():
                 if k.lower() not in STRIP_HEADERS:
                     self.send_header(k, v)
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -66,7 +81,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
             sent = True
             self.close_connection = True
             if self.command != "HEAD":
-                for chunk in resp.iter_content():
+                while chunk := resp.read(65536):
                     self.wfile.write(chunk)
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
@@ -87,14 +102,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="makerworld.com",
                         help="upstream host (default makerworld.com)")
+    parser.add_argument("--bind", default="127.0.0.1",
+                        help="listen address (default 127.0.0.1; 0.0.0.0 only on a private network)")
     parser.add_argument("--port", type=int, default=4000)
     parser.add_argument("--timeout", type=float, default=30)
     args = parser.parse_args()
 
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), ProxyHandler)
+    server = ThreadingHTTPServer((args.bind, args.port), ProxyHandler)
     server.host = args.host
     server.timeout = args.timeout
-    log.info("Serving %s on http://127.0.0.1:%s", args.host, args.port)
+    log.info("Serving %s on http://%s:%s", args.host, args.bind, args.port)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

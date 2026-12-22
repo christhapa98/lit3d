@@ -37,7 +37,6 @@ describe("Efficient animated image previews", () => {
   it.each([
     ["https://untrusted.example/image.gif", 32, 60],
     ["http://makerworld.bblmw.com/image.gif", 32, 60],
-    ["https://makerworld.bblmw.com/image.jpg", 32, 60],
     [source("bad-width"), 9999, 60],
     [source("bad-quality"), 32, 100],
     ["https://makerworld.bblmw.com:8443/image.gif", 32, 60],
@@ -64,6 +63,25 @@ describe("Efficient animated image previews", () => {
     mocks.get.mockRejectedValueOnce(new Error("Offline"));
     const params = new URLSearchParams({ src: source("route-error"), w: "32", q: "60" });
     expect((await GET(new Request(`http://localhost/api/catalog/image?${params}`))).status).toBe(502);
+  });
+});
+
+describe("Image work limits", () => {
+  it("bounds simultaneous downloads and answers 503 once the queue is full", async () => {
+    let active = 0, peak = 0, release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    mocks.get.mockImplementation(async () => { peak = Math.max(peak, ++active); await gate; active--; throw new Error("Offline"); });
+    const request = (n: number) => GET(new Request(`http://localhost/api/catalog/image?${new URLSearchParams({ src: source(`flood-${n}`), w: "32", q: "60" })}`));
+    const flood = Array.from({ length: 230 }, (_, n) => request(n));
+    const busy = await Promise.race(flood);
+    expect(busy.status).toBe(503);
+    expect(busy.headers.get("retry-after")).toBe("5");
+    release();
+    const statuses = (await Promise.all(flood)).map(response => response.status);
+    expect(statuses.filter(status => status === 503)).toHaveLength(22);
+    expect(peak).toBe(8);
+    mocks.get.mockResolvedValue({ data: gif });
+    expect((await request(999)).status).toBe(200);
   });
 });
 

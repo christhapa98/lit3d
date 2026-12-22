@@ -10,7 +10,7 @@ export function salesReadiness(settings: BusinessSettings) {
     { key: "checkFulfillment", section: "delivery", ready: !!commerce && !issues.some(i => i.path[0] === "commerce" && !["cancellationPolicy", "returnsPolicy", "privacyPolicy", "offers", "maxOrderHours", "taxRateBps", "taxLabel"].includes(String(i.path[1]))) },
     { key: "checkPolicies", section: "policies", ready: !!commerce && !issues.some(i => ["cancellationPolicy", "returnsPolicy", "privacyPolicy"].includes(String(i.path[1]))) },
     { key: "checkOrderPricing", section: "pricing", ready: !issues.some(i => i.path[0] === "pricing" || ["maxOrderHours", "taxRateBps", "taxLabel"].includes(String(i.path[1]))) && ((settings.pricing.minimum > 0 || settings.pricing.materialPerGram > 0 || settings.pricing.machinePerHour > 0 || settings.pricing.setup > 0) || !!commerce?.offers.some(offer => isOfferAvailable(offer, settings.approvedModelIds))) },
-    { key: "checkOptionalOffers", section: "products", ready: productReady && !issues.some(i => i.path[0] === "approvedModelIds" || i.path[1] === "offers") },
+    { key: "checkOptionalOffers", section: "products", ready: productReady && !issues.some(i => i.path[0] === "approvedModelIds" || i.path[0] === "studioProfiles" || i.path[1] === "offers") },
   ] as const;
   return { checks, ready: result.success && checks.every(check => check.ready) };
 }

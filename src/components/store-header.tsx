@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/core/i18n/routing";
 import { CartLink } from "@/components/cart-link";
 import { AccountControl } from "@/components/account-control";
-import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { StoreNavigation } from "@/components/store-navigation";
 import { MobileMenu } from "@/components/mobile-menu";
@@ -19,7 +18,6 @@ export async function StoreHeader() {
         <StoreNavigation />
         <div className="flex items-center gap-2">
           <div className="hidden items-center gap-2 xl:flex">
-            <LocaleSwitcher />
             <ThemeToggle />
           </div>
           <AccountControl />

@@ -10,6 +10,8 @@ import { usePrintOptions } from "@/modules/model/hooks/use-print-options";
 import { PrintProfileSelector } from "@/modules/model/components/print-profile-selector";
 import { PrintOrderAction } from "@/modules/model/components/print-order-action";
 
+const unavailableHelp = { noProfile: "noProfileHelp", invalidProfile: "invalidProfileHelp", pricing: "pricingHelp" } as const;
+
 export function PrintOptions({ model, pricing, approved, leadDays, selectedProfileId, onProfileChange }: {
   model: PrintOrderModel;
   pricing?: Pricing;
@@ -31,12 +33,13 @@ export function PrintOptions({ model, pricing, approved, leadDays, selectedProfi
       {options.price && <p className="text-sm text-muted-foreground">{t("unitEstimate", { price: money(options.price.unitMinor, locale) })}</p>}
     </div>
     {options.profile && <dl className="mt-6 space-y-3 text-sm">
+      {options.profile.studio && <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t("printProfile")}</dt><dd className="text-right">{t("studioProfile")}</dd></div>}
       <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t("selectedMaterial")}</dt><dd className="text-right">{options.profile.materials.join(", ") || t("materialUnknown")}</dd></div>
       <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t("productionTime")}</dt><dd>{options.profile.seconds > 0 ? t("hours", { count: Math.round(options.profile.seconds * options.quantity / 360) / 10 }) : t("materialUnknown")}</dd></div>
       {leadDays !== undefined && <div><dt className="sr-only">{t("productionLead")}</dt><dd className="border-t border-border pt-3 text-xs leading-relaxed">{t("leadDays", { count: leadDays })}</dd></div>}
     </dl>}
-    {!options.price && <p role="status" className="mt-5 text-sm leading-relaxed text-muted-foreground">{t(!options.profile ? "noProfiles" : !pricing ? "pricingHelp" : "invalidProfileHelp")}</p>}
-    <p id="print-availability" className="mt-5 text-xs leading-relaxed text-muted-foreground">{t(approved ? "profileOrderNote" : "rightsPending")}</p>
-    <PrintOrderAction totalMinor={options.price?.totalMinor} canAdd={options.canAdd} approved={approved} onAdd={options.addToCart} />
+    {options.unavailable && <p id="print-unavailable" role="status" className="mt-5 text-sm leading-relaxed text-muted-foreground">{t(unavailableHelp[options.unavailable])}</p>}
+    {(options.profile || !approved) && <p id="print-availability" className="mt-5 text-xs leading-relaxed text-muted-foreground">{t(approved ? "profileOrderNote" : "rightsPending")}</p>}
+    <PrintOrderAction totalMinor={options.price?.totalMinor} pendingLabel={t(options.unavailable === "pricing" ? "pricePending" : "priceUnavailable")} canAdd={options.canAdd} approved={approved} onAdd={options.addToCart} />
   </section>;
 }

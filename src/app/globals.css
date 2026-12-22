@@ -170,6 +170,11 @@
     animation: storefront-confirm 180ms ease-out both;
   }
 }
+/* Scrollable but without a visible scrollbar (tag rows, carousels). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }

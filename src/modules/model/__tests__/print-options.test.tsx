@@ -14,10 +14,25 @@ describe("Purchase availability", () => {
     expect(screen.getByRole("status").textContent).toBe(messages.Store.pricingHelp);
     expect(screen.getByRole("button", { name: "Add to cart" })).toHaveProperty("disabled", false);
   });
+  it("explains a missing print profile without blaming store pricing", () => {
+    render(<NextIntlClientProvider locale="en" messages={messages}><PrintOptions model={{ ...model, profiles: [] }} pricing={pricing} approved /></NextIntlClientProvider>);
+    expect(screen.getByRole("status").textContent).toBe(messages.Store.noProfileHelp);
+    expect(screen.getByText(messages.Store.priceUnavailable)).toBeTruthy();
+    expect(screen.queryByText(messages.Store.pricePending)).toBeNull();
+    expect(screen.queryByText(messages.Store.profileOrderNote)).toBeNull();
+    expect(screen.getByRole("button", { name: "Add to cart" })).toHaveProperty("disabled", true);
+  });
   it("explains invalid print data and disables the order action", () => {
     render(<NextIntlClientProvider locale="en" messages={messages}><PrintOptions model={{ ...model, profiles: [{ ...model.profiles[0], seconds: 0 }] }} pricing={pricing} approved /></NextIntlClientProvider>);
     expect(screen.getByRole("status").textContent).toBe(messages.Store.invalidProfileHelp);
     expect(screen.getByRole("button", { name: "Add to cart" })).toHaveProperty("disabled", true);
+  });
+  it("tells customers when the studio made the profile", () => {
+    const view = (studio: boolean) => <NextIntlClientProvider locale="en" messages={messages}><PrintOptions model={{ ...model, profiles: [{ ...model.profiles[0], studio }] }} pricing={pricing} approved /></NextIntlClientProvider>;
+    const { rerender } = render(view(true));
+    expect(screen.getByText(messages.Store.studioProfile)).toBeTruthy();
+    rerender(view(false));
+    expect(screen.queryByText(messages.Store.studioProfile)).toBeNull();
   });
   it("explains pending approval and disables purchasing", () => {
     render(<NextIntlClientProvider locale="en" messages={messages}><PrintOptions model={model} pricing={pricing} approved={false} /></NextIntlClientProvider>);

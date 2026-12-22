@@ -5,7 +5,6 @@ import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
-import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function MobileMenu({ children }: { children: ReactNode }) {
@@ -30,7 +29,6 @@ export function MobileMenu({ children }: { children: ReactNode }) {
           {children}
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
-          <LocaleSwitcher />
           <ThemeToggle />
         </div>
       </DialogContent>

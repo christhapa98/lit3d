@@ -17,9 +17,11 @@ export async function Catalog({ keyword = "", sort = "score" }: { keyword?: stri
           <SearchForm keyword={keyword} sort={sort} />
           <QuickTags currentKeyword={keyword} sort={sort} />
         </div>
-        <Suspense key={`${keyword}:${sort}`} fallback={<CatalogPending />}>
-          <CatalogResults keyword={keyword} sort={sort} />
-        </Suspense>
+        <div className="mt-8">
+          <Suspense key={`${keyword}:${sort}`} fallback={<CatalogPending />}>
+            <CatalogResults keyword={keyword} sort={sort} />
+          </Suspense>
+        </div>
       </section>
     
   );

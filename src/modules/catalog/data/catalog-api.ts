@@ -1,6 +1,6 @@
 import { apiClient } from "@/core/network";
 import { BASE_URL, endpoints } from "@/core/constants/endpoints";
-import type { ModelSummary } from "@/core/commerce/types";
+import type { CatalogOffer, ModelSummary } from "@/core/commerce/types";
 
 export interface CatalogPage {
   models: ModelSummary[];
@@ -14,6 +14,11 @@ export async function getCatalogPage(keyword: string, sort: string, offset: numb
     signal,
     retries: 0,
   });
+  return response.data;
+}
+
+export async function getCatalogOffer(id: string, signal?: AbortSignal) {
+  const response = await apiClient.get<CatalogOffer>(endpoints.catalogOffer, { baseUrl: BASE_URL, params: { id }, signal, retries: 0 });
   return response.data;
 }
 

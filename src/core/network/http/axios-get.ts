@@ -3,7 +3,9 @@ import axios from "axios";
 /** Node GET transport; the shared API client owns parsing, errors and timeouts. */
 export async function axiosGet(url: string, init: RequestInit): Promise<Response> {
   const parsed = new URL(url);
-  const isLocal = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+  // Plain HTTP only for this machine and the configured upstream proxy (a private container address).
+  const proxy = process.env.MAKERWORLD_PROXY_URL;
+  const isLocal = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1" || (!!proxy && parsed.origin === new URL(proxy).origin);
   if ((parsed.protocol !== "https:" && !isLocal) || (init.method && init.method !== "GET")) {
     throw new Error("AXIOS_GET_ONLY");
   }

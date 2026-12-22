@@ -11,6 +11,7 @@ async function handler(request: Request) {
       "X-Content-Type-Options": "nosniff",
     } });
   } catch (error) {
+    if (error instanceof Error && error.message === "BUSY") return Response.json({ code: "BUSY" }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "5" } });
     return Response.json({ code: error instanceof Error && error.message === "INVALID_IMAGE" ? "INVALID_IMAGE" : "SOURCE_UNAVAILABLE" },
       { status: error instanceof Error && error.message === "INVALID_IMAGE" ? 400 : 502 });
   }

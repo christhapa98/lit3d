@@ -24,9 +24,9 @@ Next.js 16 App Router + React 19 + TypeScript (strict) + Tailwind v4. These rule
 
   Feature-private code lives here. NOTHING in this folder may be imported by another module — if something is reused elsewhere, promote it (see "Components — small and reusable" below).
 - `src/components/ui/` — shadcn/ui primitives (Base UI + CVA). Add new ones with `npx shadcn add <component>`; do not hand-roll buttons/inputs/cards.
-- `src/components/` — components shared across features (locale-switcher, theme-toggle).
+- `src/components/` — components shared across features (theme-toggle, product-card).
 - `src/core/` — app-wide infrastructure: `lib/` (utils), `hooks/` (shared hooks, same `use-*.ts` naming), `i18n/`, `network/` (HTTP/SSE/WebSocket client), `providers/`, `constants/`, `store/` (global Zustand stores only).
-- `messages/<locale>.json` — all user-facing strings, one file per locale.
+- `messages/en.json` — all user-facing strings. The site is English only.
 - `DESIGN.md` — design tokens (colors, type, spacing, component specs). Follow it for landing/marketing UI; use shadcn CSS variables (`bg-background`, `border-border`) for app chrome.
 - i18n middleware lives in `src/proxy.ts` (Next 16 renamed `middleware` → `proxy`).
 
@@ -68,12 +68,12 @@ Next.js 16 App Router + React 19 + TypeScript (strict) + Tailwind v4. These rule
 - A feature is not "done" until `npm run lint` and `npm test` pass.
 - Note: Vitest currently runs in `node` environment — component tests that need DOM require adding `jsdom` + `@testing-library/react` (ask before installing).
 
-## i18n (next-intl) — mandatory
+## Strings (next-intl, English only) — mandatory
 - Every user-visible string goes through `useTranslations("<Namespace>")`. Never hardcode UI copy in components.
 - Namespaces are PascalCase and match the section (`Navbar`, `Hero`, `FormDemo`…).
-- **When adding a key, add it to all 5 locale files**: `en`, `es`, `fr`, `de`, `ja`.
-- New routes go under `src/app/[locale]/` and keep the `[locale]` segment.
-- Navigation: import `Link`, `useRouter`, `usePathname` from `@/core/i18n/routing` — not from `next/link` / `next/navigation` — so locale prefixes are preserved. Plain external URLs are the exception.
+- Add every key to `messages/en.json` — the only locale. Do not add other languages or a language switcher without being asked.
+- New routes go under `src/app/[locale]/` and keep the `[locale]` segment (next-intl needs it; `localePrefix: "never"` keeps it out of URLs).
+- Navigation: import `Link`, `useRouter`, `usePathname` from `@/core/i18n/routing` — not from `next/link` / `next/navigation` — so routing stays consistent. Plain external URLs are the exception.
 - `params` is a Promise in Next 16 — always `const { locale } = await params`.
 
 ## Data & forms

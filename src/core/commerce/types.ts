@@ -37,6 +37,8 @@ export interface PrintProfile {
     wallLoops?: string;
     infill?: string;
     needsAms?: boolean;
+    /** Measured by the studio, not published by the model's creator. */
+    studio?: boolean;
     description?: string;
 }
 export interface ModelDetail extends ModelSummary {

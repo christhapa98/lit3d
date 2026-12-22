@@ -488,7 +488,7 @@ Hero asset: `public/print-studio-still-life.webp`. Generated with the built-in i
 
 Preserve the Geist/charcoal brand and existing model routes. Use a model title and creator attribution above a 4:3 gallery and print-file sidebar. Three profile previews appear initially; search, printer filtering, time/rating sorting and explicit expansion handle larger lists. Keep source download actions distinct from the local print order, with shared selected-profile state. On mobile, show the gallery, file/order workspace, then model information so long descriptions do not bury actions.
 
-Description, files/guides and license use keyboard-accessible tabs. Rich source content renders through a limited React-node parser: no raw HTML, inline styles or scripts. Images retain optimized static previews and lazy loading. Download links expose actual provided file formats, with explicit MakerWorld sign-in handoff for withheld files. Ready-to-build packs use the creator's real parts/filament data, supplier links and a downloadable shopping checklist; do not invent kit inventory or local prices.
+Description, files/guides and license use keyboard-accessible tabs. Rich source content renders through a limited React-node parser: no raw HTML, inline styles or scripts. Images retain optimized static previews and lazy loading. Download links expose actual provided file formats, with explicit MakerWorld sign-in handoff for withheld files. The "Parts you'll need" checklist groups the creator's real parts/filament data in compact full-width rows, with supplier links, ticks saved per model on the device and a downloadable shopping list; do not invent kit inventory or local prices.
 
 ## Studio commerce flows
 

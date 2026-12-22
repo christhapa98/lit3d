@@ -9,7 +9,7 @@ export function StructuredData({ appUrl }: { appUrl: string }) {
         name: "next-starter",
         description:
           "Enterprise Next.js 16 production starter template & CLI with React 19, Tailwind CSS v4, Base UI, Auth.js, and next-intl.",
-        inLanguage: ["en", "es", "fr", "de", "ja"],
+        inLanguage: "en",
       },
       {
         "@type": "SoftwareApplication",

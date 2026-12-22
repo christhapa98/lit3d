@@ -20,7 +20,10 @@ export function usePrintOptions(model: PrintOrderModel, pricing?: Pricing, appro
   } catch {
     // Profiles without valid estimates cannot be purchased.
   }
-  const canAdd = approved && !!profile && Number.isFinite(profile.grams) && profile.grams > 0 && Number.isFinite(profile.seconds) && profile.seconds > 0;
+  const hasEstimate = !!profile && Number.isFinite(profile.grams) && profile.grams > 0 && Number.isFinite(profile.seconds) && profile.seconds > 0;
+  const canAdd = approved && hasEstimate;
+
+  const unavailable = price ? undefined : !profile ? "noProfile" as const : !hasEstimate ? "invalidProfile" as const : "pricing" as const;
 
   function changeQuantity(value: number) {
     if (Number.isInteger(value) && value >= 1 && value <= 20) setQuantity(value);
@@ -32,5 +35,5 @@ export function usePrintOptions(model: PrintOrderModel, pricing?: Pricing, appro
     toast.success(t("added"));
   }
 
-  return { profileId, setProfileId, quantity, profile, price, canAdd, changeQuantity, addToCart };
+  return { profileId, setProfileId, quantity, profile, price, unavailable, canAdd, changeQuantity, addToCart };
 }

@@ -16,6 +16,7 @@ export function ProfileRow({ profile, selected, onSelect }: { profile: PrintProf
     <span className="min-w-0 flex-1">
       <span className="flex items-start justify-between gap-2"><span className="line-clamp-2 text-sm font-medium leading-snug">{profile.title}</span>{selected && <Check className="store-confirm mt-0.5 size-4 shrink-0" />}</span>
       <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-normal text-muted-foreground">
+        {profile.studio && <span className="font-medium text-foreground">{t("studioProfile")}</span>}
         {profile.seconds > 0 && <span className="inline-flex items-center gap-1"><Clock className="size-3" />{t("hours", { count: Math.round(profile.seconds / 360) / 10 })}</span>}
         {profile.grams > 0 && <span className="inline-flex items-center gap-1"><Weight className="size-3" />{t("grams", { count: profile.grams })}</span>}
         {!!profile.rating && <span className="inline-flex items-center gap-1"><Star className="size-3" />{t("profileRating", { rating: profile.rating, count: profile.ratingCount || 0 })}</span>}

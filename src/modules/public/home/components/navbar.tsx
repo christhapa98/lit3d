@@ -4,7 +4,6 @@ import { Link } from "@/core/i18n/routing";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Subheader } from "./subheader";
 import { useGitHubStars } from "../hooks/use-github-stars";
@@ -46,9 +45,6 @@ export function Navbar() {
 
         {/* Right CTA Actions adhering to DESIGN.md button-primary-sm (rounded-sm 6px square) */}
         <div className="hidden sm:flex items-center gap-2">
-          {/* Language Switcher */}
-          <LocaleSwitcher />
-
           {/* Theme Toggle */}
           <ThemeToggle />
 
@@ -70,9 +66,8 @@ export function Navbar() {
           </a>
         </div>
 
-        {/* Mobile Hamburger Toggle & Switcher */}
+        {/* Mobile Hamburger Toggle */}
         <div className="flex md:hidden items-center gap-1.5">
-          <LocaleSwitcher />
           <ThemeToggle />
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

@@ -10,6 +10,7 @@ export function SettingsErrors({ errors, onSection }: { errors: FieldErrors<Busi
     ...Object.keys(errors.business || {}).map(key => ({ key: `business.${key}`, label: t(`business_${key}`), section: "business" as SetupSection })),
     ...Object.keys(errors.pricing || {}).map(key => ({ key: `pricing.${key}`, label: t(`rate_${key}`), section: "pricing" as SetupSection })),
     ...Object.keys(errors.commerce || {}).filter(key => !["root", "ref", "type", "message"].includes(key)).map(key => ({ key: `commerce.${key}`, label: commerce(key === "offers" ? "sellableOffers" : key === "enabled" ? "enableSales" : key), section: (key === "offers" ? "products" : key.endsWith("Policy") ? "policies" : ["taxRateBps", "taxLabel", "maxOrderHours"].includes(key) ? "pricing" : key === "enabled" ? "launch" : "delivery") as SetupSection })),
+    ...(errors.studioProfiles ? [{ key: "studioProfiles", label: commerce("studioProfiles"), section: "products" as SetupSection }] : []),
     ...(errors.approvedModelIds ? [{ key: "approved", label: t("approvedModels"), section: "products" as SetupSection }] : []),
   ];
   if (!Object.keys(errors).length) return null;

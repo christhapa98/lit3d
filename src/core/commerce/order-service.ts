@@ -6,6 +6,7 @@ import { auth } from "@clerk/nextjs/server";
 import { adminDatabase } from "@/core/supabase/server";
 import { getSettings } from "@/core/commerce/settings";
 import { getModel } from "@/core/commerce/makerworld";
+import { withStudioProfiles } from "@/core/commerce/studio-profiles";
 import { estimate } from "@/core/commerce/pricing";
 import { orderSchema, quoteSchema } from "@/core/commerce/order-schema";
 import { isOfferAvailable } from "@/core/commerce/storefront-settings";
@@ -29,7 +30,7 @@ export async function quote(raw: unknown) {
     if (new Set(keys).size !== keys.length)
         throw new Error("INVALID_ORDER");
     const lines: OrderLine[] = await Promise.all(items.map(async (item) => {
-        const m = await getModel(item.modelId), p = m.profiles.find(p => p.id === item.profileId);
+        const m = withStudioProfiles(await getModel(item.modelId), settings), p = m.profiles.find(p => p.id === item.profileId);
         if (!p)
             throw new Error("PROFILE_UNAVAILABLE");
         const offer = item.sku ? settings.commerce?.offers.find(offer => offer.sku === item.sku) : undefined;

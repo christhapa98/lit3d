@@ -1,6 +1,7 @@
 import "server-only";
 import { getModel, getModels } from "@/core/commerce/makerworld";
 import { getSettings } from "@/core/commerce/settings";
+import { withStudioProfiles } from "@/core/commerce/studio-profiles";
 import { estimate } from "@/core/commerce/pricing";
 import type { BusinessSettings } from "@/core/commerce/settings-schema";
 import type { CatalogOffer, ModelDetail } from "@/core/commerce/types";
@@ -10,7 +11,7 @@ export function catalogOffer(model: ModelDetail, settings: BusinessSettings): Ca
   const approved = true;
   const offer: CatalogOffer = { approved, configured: true };
   if (!approved) return offer;
-  for (const profile of model.profiles) {
+  for (const profile of withStudioProfiles(model, settings).profiles) {
     try {
       const price = estimate(profile, 1, settings.pricing);
       if (!offer.estimate || price.unitMinor < offer.estimate.unitMinor) {

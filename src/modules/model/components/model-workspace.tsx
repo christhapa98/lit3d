@@ -23,7 +23,7 @@ export function ModelWorkspace({ model, pricing, approved, commerceEnabled, sku,
     <div className="space-y-12 md:space-y-16">
       {children ? <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-16">
         <div className="min-w-0">{children}</div>
-        <aside className="store-enter motion-safe:[animation-delay:80ms] min-w-0 lg:sticky lg:top-28">{order}</aside>
+        <aside className="lg:store-enter motion-safe:lg:[animation-delay:80ms] min-w-0 lg:sticky lg:top-28">{order}</aside>
       </div> : order}
       <PrintFileBrowser browser={browser} total={model.profiles.length} />
     </div>
